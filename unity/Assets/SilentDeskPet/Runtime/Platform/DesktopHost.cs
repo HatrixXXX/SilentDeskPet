@@ -33,6 +33,8 @@ namespace SilentDeskPet.Platform
         private Win32.RawInputDevice? previousKeyboard, previousMouse;
         private bool mouseRegistered;
         private Win32.NotifyIcon tray;
+        private IntPtr trayIcon;
+        private bool ownsTrayIcon;
 
         public IReadOnlyList<DisplayInfo> Displays => displays;
         public IReadOnlyList<DesktopSurface> Surfaces => surfaces;
@@ -250,6 +252,9 @@ namespace SilentDeskPet.Platform
             }
             finally
             {
+                if (ownsTrayIcon && trayIcon != IntPtr.Zero) Win32.DestroyIcon(trayIcon);
+                trayIcon = IntPtr.Zero;
+                ownsTrayIcon = false;
                 Hosts.Remove(window);
                 pending.Clear();
                 Array.Clear(rawBuffer, 0, rawBuffer.Length);
@@ -501,11 +506,34 @@ namespace SilentDeskPet.Platform
             finally { Array.Clear(rawBuffer, 0, rawBuffer.Length); }
         }
 
+        private IntPtr LoadTrayIcon()
+        {
+            if (trayIcon != IntPtr.Zero) return trayIcon;
+            try
+            {
+                string executable = Process.GetCurrentProcess().MainModule?.FileName;
+                if (!string.IsNullOrEmpty(executable))
+                {
+                    var small = new IntPtr[1];
+                    if (Win32.ExtractIconEx(executable, 0, null, small, 1) > 0 && small[0] != IntPtr.Zero)
+                    {
+                        trayIcon = small[0];
+                        ownsTrayIcon = true;
+                        return trayIcon;
+                    }
+                }
+            }
+            catch { }
+            trayIcon = Win32.LoadIcon(IntPtr.Zero, new IntPtr(32512));
+            ownsTrayIcon = false;
+            return trayIcon;
+        }
+
         private void AddTrayIcon()
         {
             tray = new Win32.NotifyIcon { Size = (uint)Marshal.SizeOf(typeof(Win32.NotifyIcon)),
                 Window = window, Id = 1, Flags = 1 | 2 | 4 | 0x80, Callback = Win32.TrayMessage,
-                Icon = Win32.LoadIcon(IntPtr.Zero, new IntPtr(32512)), Tip = Label("tray.tip", "Silent · right-click for menu"),
+                Icon = LoadTrayIcon(), Tip = Label("tray.tip", "Silent · right-click for menu"),
                 Info = "", InfoTitle = "" };
             trayAdded = Win32.ShellNotifyIcon(0, ref tray);
             trayVersion4 = false;

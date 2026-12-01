@@ -24,6 +24,7 @@ namespace SilentDeskPet.Editor
         const string Root="Assets/SilentDeskPet";
         const string Generated=Root+"/Generated";
         const string ModelPath=Root+"/Source/Silent.vrm";
+        const string IconPath=Root+"/Source/AppIcon.png";
         const string PrefabPath=Root+"/Resources/SilentCharacter.prefab";
         const string ScenePath=Root+"/Scenes/Main.unity";
         const string Marker="SilentDeskPet.FixedVrm.Generated.v2";
@@ -37,6 +38,7 @@ namespace SilentDeskPet.Editor
             if(!File.Exists(AbsoluteAssetPath(ModelPath)))throw new FileNotFoundException("Run scripts/export-silent-actions.py before generating the fixed character.");
             EnsureFolder(Generated);EnsureFolder(PlaceholderFolder);EnsureFolder(NativeResourceFolder);EnsureFolder(Root+"/Scenes");
             ConfigurePlayer();ConfigureFonts();
+            ConfigureIcon();
             AssetDatabase.ImportAsset(ModelPath,ImportAssetOptions.ForceSynchronousImport|ImportAssetOptions.ForceUpdate);
             var importer=AssetImporter.GetAtPath(ModelPath);
             if(importer==null)throw new InvalidOperationException("UniVRM 0.128.3 did not recognize the fixed VRM source.");
@@ -72,6 +74,36 @@ namespace SilentDeskPet.Editor
                 EditorUtility.SetDirty(importer);AssetDatabase.WriteImportSettingsIfDirty(path);
                 importer.SaveAndReimport();
                 if(AssetDatabase.LoadAssetAtPath<Font>(path)==null)throw new InvalidOperationException("Cannot load the bundled multilingual font: "+path);
+            }
+        }
+        static void ConfigureIcon()
+        {
+            if (!File.Exists(AbsoluteAssetPath(IconPath)))
+                throw new FileNotFoundException("The application icon is missing: " + IconPath);
+            AssetDatabase.ImportAsset(IconPath, ImportAssetOptions.ForceSynchronousImport);
+            var importer = AssetImporter.GetAtPath(IconPath) as TextureImporter;
+            if (importer == null) throw new InvalidOperationException("The application icon has no texture importer: " + IconPath);
+
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 1024;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.isReadable = true;
+            EditorUtility.SetDirty(importer);
+            AssetDatabase.WriteImportSettingsIfDirty(IconPath);
+            importer.SaveAndReimport();
+
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+            if (icon == null) throw new InvalidOperationException("Cannot load the application icon: " + IconPath);
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Any);
+            if (sizes != null && sizes.Length > 0)
+            {
+                var icons = new Texture2D[sizes.Length];
+                for (int i = 0; i < icons.Length; i++) icons[i] = icon;
+                PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, IconKind.Any);
             }
         }
         static Dictionary<string,AnimationClip> PrepareNativeMotions()

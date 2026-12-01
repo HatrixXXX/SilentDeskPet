@@ -130,6 +130,10 @@ namespace SilentDeskPet.Platform
         [DllImport("shell32", EntryPoint = "Shell_NotifyIconW", CharSet = CharSet.Unicode)]
         [return: MarshalAs(UnmanagedType.Bool)] internal static extern bool ShellNotifyIcon(uint message, ref NotifyIcon data);
         [DllImport("user32", EntryPoint = "LoadIconW")] internal static extern IntPtr LoadIcon(IntPtr module, IntPtr name);
+        [DllImport("shell32", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode)]
+        internal static extern uint ExtractIconEx(string file, int index, IntPtr[] large, IntPtr[] small, uint icons);
+        [DllImport("user32", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool DestroyIcon(IntPtr icon);
         [DllImport("user32", EntryPoint = "RegisterWindowMessageW", CharSet = CharSet.Unicode)]
         internal static extern uint RegisterWindowMessage(string name);
         [DllImport("user32")] internal static extern IntPtr CreatePopupMenu();
