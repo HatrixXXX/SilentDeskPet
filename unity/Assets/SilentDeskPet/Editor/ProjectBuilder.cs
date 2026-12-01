@@ -253,6 +253,8 @@ namespace SilentDeskPet.Editor
         }
         static void ConfigurePlayer()
         {
+            PlayerSettings.SplashScreen.show=false;
+            PlayerSettings.SplashScreen.showUnityLogo=false;
             PlayerSettings.companyName="SilentDeskPet";PlayerSettings.productName="Silent 桌宠";PlayerSettings.bundleVersion="1.0.0";
             PlayerSettings.runInBackground=true;PlayerSettings.resizableWindow=true;
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.allowFullscreenSwitch=false;
