@@ -53,6 +53,7 @@ namespace SilentDeskPet.Presentation
         private UserDocument document;
         private CloneScheduler clones;
         private SystemAudioService audio;
+        private string lastAudioStatus;
         private SettingsPanel settings;
         private GameObject character;
         private Camera view;
@@ -190,6 +191,11 @@ namespace SilentDeskPet.Presentation
             {
                 audio.Enabled = !suspended;
                 audio.Tick(now);
+                if (!string.Equals(audio.Status, lastAudioStatus, StringComparison.Ordinal))
+                {
+                    lastAudioStatus = audio.Status;
+                    Debug.Log("[Audio] " + lastAudioStatus);
+                }
             }
             view.orthographicSize = Screen.height / 200f;
             busy.Clear();
@@ -238,7 +244,7 @@ namespace SilentDeskPet.Presentation
                     }
                     bool followingMusic = pet.Actor.CurrentMotion == "Dance" && features.Timestamp > 0 &&
                         now >= features.Timestamp && now - features.Timestamp < .6 &&
-                        features.Rms > .008f && features.BeatConfidence >= .58f;
+                        features.Rms > .0018f && features.BeatConfidence >= .45f;
                     if (!pet.Actor.IsBusy && !pet.Navigator.Moving && !followingMusic && now >= pet.NextChoice) ChooseBehavior(pet, now);
                 }
                 else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, Displays);

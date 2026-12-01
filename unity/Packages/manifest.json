@@ -19,7 +19,7 @@
     "com.vrmc.gltf": "file:com.vrmc.gltf",
     "com.vrmc.vrm": "file:com.vrmc.vrm",
     "com.unity.modules.assetbundle": "1.0.0",
-    "com.unity.timeline": "1.7.6"
+    "com.unity.timeline": "1.8.9"
   }
 }
 

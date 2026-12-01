@@ -294,7 +294,7 @@ namespace SilentDeskPet.Presentation
             dt=Mathf.Clamp(dt,0,.1f);localTime+=dt;
             bool passive=!CatalogPlayback&&PassiveReactionsAllowed&&!held&&!preview&&!IsRetiring;
             bool fresh=now-audio.Timestamp<.6&&now>=audio.Timestamp;
-            bool reliableBeat=passive&&fresh&&audio.Rms>.008f&&audio.BeatConfidence>=.58f;
+            bool reliableBeat=passive&&fresh&&audio.Rms>.0018f&&audio.BeatConfidence>=.45f;
             bool dancePose=action!=null&&action.Trigger=="dance";
             float tempo=musicTempo.Step(dt,audio.TempoBpm,audio.BeatConfidence,CatalogPlayback ? rhythmActive : reliableBeat,dancePose,false);
             if(action!=null)actionAge+=dt*tempo*ActionPlaybackRate(action);
