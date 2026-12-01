@@ -307,7 +307,7 @@ namespace SilentDeskPet.Presentation
         }
         private void SetSize(Pet pet)
         {
-            float height = Config.SizeDip * Dpi(pet.Actor.Position) / 96;
+            float height = Mathf.RoundToInt(Config.SizeDip * (Dpi(pet.Actor.Position) / 96f));
             float worldHeight = height * Screen.height / (float)Virtual.Height / 100;
             if (Math.Abs(pet.Height - height) > .1f || Math.Abs(pet.WorldHeight - worldHeight) > .0001f)
             {
@@ -701,6 +701,7 @@ namespace SilentDeskPet.Presentation
             if (!pets.TryGetValue(0, out var main)) return;
             settings.UiScale = SettingsScale(main);
             settings.ActorScale = Config.SizeDip;
+            settings.DisplayPixelScale = Dpi(main.Actor.Position) / 96f;
             settings.Open(SettingsWorkArea(main), SettingsAnchor(main), SettingsActorRect(main));
         }
         private float SettingsScale(Pet pet)
@@ -730,6 +731,7 @@ namespace SilentDeskPet.Presentation
         {
             settings.UiScale = SettingsScale(pet);
             settings.ActorScale = Config.SizeDip;
+            settings.DisplayPixelScale = Dpi(pet.Actor.Position) / 96f;
             settings.Reposition(SettingsWorkArea(pet), SettingsAnchor(pet), SettingsActorRect(pet),
                 pet.Actor.Walking || pet.Actor.IsHeld || pet.SurfaceId != null);
         }

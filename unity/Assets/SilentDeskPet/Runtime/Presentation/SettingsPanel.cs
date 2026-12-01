@@ -17,6 +17,9 @@ namespace SilentDeskPet.Presentation
         private Vector2 anchor, actionScroll, languageScroll;
         private int selectedTab, selectedCategory, placementSide;
         private bool languagesOpen;
+        private bool draggingSizeSlider, sizeRowHovered;
+        private int sizeSliderControlId;
+        private double holdPlacementUntil;
         private float fittedScale = 1;
 
         public SettingsPanel(UserDocument document, IReadOnlyList<ActionDefinition> actions = null)
@@ -32,6 +35,7 @@ namespace SilentDeskPet.Presentation
         public Rect Bounds { get; private set; }
         public float UiScale = 1;
         public float ActorScale = 1;
+        public float DisplayPixelScale = 1;
         public event Action Changed;
         public event Action Closed;
         public event Action<string> PreviewRequested;
@@ -46,6 +50,7 @@ namespace SilentDeskPet.Presentation
         public void Open(Rect area, Vector2 at) => Open(area, at, new Rect());
         public void Open(Rect area, Vector2 at, Rect avoid)
         {
+            ResetSizeSlider();
             if (!IsOpen) { placementSide = 0; hasAvoidanceEnvelope = false; }
             workArea = area;
             anchor = at;
@@ -60,6 +65,12 @@ namespace SilentDeskPet.Presentation
             if (!IsOpen) return;
             bool changedDisplay = area.x != workArea.x || area.y != workArea.y ||
                 area.width != workArea.width || area.height != workArea.height;
+            bool holdPlacement = draggingSizeSlider || sizeRowHovered || Time.realtimeSinceStartupAsDouble < holdPlacementUntil;
+            if (holdPlacement && !changedDisplay)
+            {
+                workArea = area;
+                return;
+            }
             workArea = area;
             if (followMovement || changedDisplay || envelopeScale != UiScale || envelopeActorScale != ActorScale)
                 anchor = at;
@@ -89,10 +100,19 @@ namespace SilentDeskPet.Presentation
         public void Close()
         {
             if (!IsOpen) return;
+            ResetSizeSlider();
             IsOpen = false;
             languagesOpen = false;
             PreviewStopped?.Invoke();
             Closed?.Invoke();
+        }
+
+        private void ResetSizeSlider()
+        {
+            if (draggingSizeSlider && GUIUtility.hotControl == sizeSliderControlId) GUIUtility.hotControl = 0;
+            draggingSizeSlider = false;
+            sizeRowHovered = false;
+            holdPlacementUntil = 0;
         }
 
         public bool HitTest(Vector2 mouse)
@@ -159,6 +179,7 @@ namespace SilentDeskPet.Presentation
                 if (selectedTab == i) continue;
                 if (selectedTab == 1) PreviewStopped?.Invoke();
                 selectedTab = i;
+                ResetSizeSlider();
                 languagesOpen = false;
                 actionScroll = Vector2.zero;
                 FitBounds();
@@ -180,6 +201,20 @@ namespace SilentDeskPet.Presentation
                     value => Settings.KeyboardEnabled = value);
                 DrawSettingToggle(body, ref y, "settings.audio", T("settings.audio"), Settings.AudioEnabled,
                     value => Settings.AudioEnabled = value);
+            }
+            float sizeRowTop = y;
+            Rect sizeControl = Row(body, ref y, T("settings.size"), 216);
+            Rect sizeRow = new Rect(body.x, sizeRowTop, body.width, Mathf.Max(Metrics.Control, y - Metrics.RowGap - sizeRowTop));
+            var evt = Event.current;
+            bool sizeScroll = evt.type == EventType.ScrollWheel && Mathf.Abs(evt.delta.y) > .001f;
+            float nextSize = SizeSlider("settings.size", sizeRow, sizeControl, Settings.SizeDip, 120f, 600f,
+                DisplayPixelScale, !languagesOpen, ref draggingSizeSlider, out sizeRowHovered, out bool sizeChanged);
+            if (sizeChanged || sizeScroll && sizeRowHovered)
+                holdPlacementUntil = Time.realtimeSinceStartupAsDouble + .8;
+            if (sizeChanged)
+            {
+                Settings.SizeDip = nextSize;
+                Changed?.Invoke();
             }
             Rect rate = Row(body, ref y, T("settings.frameRate"), 216);
             int[] rates = { 15, 30, 60 };

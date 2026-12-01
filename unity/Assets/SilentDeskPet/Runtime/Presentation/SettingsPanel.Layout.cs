@@ -15,6 +15,7 @@ namespace SilentDeskPet.Presentation
                 height += RowHeight(contentWidth, T("settings.keyboard"), 44) + Metrics.RowGap;
                 height += RowHeight(contentWidth, T("settings.audio"), 44) + Metrics.RowGap;
             }
+            height += RowHeight(contentWidth, T("settings.size"), 216) + Metrics.RowGap;
             height += RowHeight(contentWidth, T("settings.frameRate"), 216) + Metrics.RowGap;
             height += RowHeight(contentWidth, T("settings.startup"), 44) + Metrics.RowGap;
             height += RowHeight(contentWidth, T("settings.language"), 164) + Metrics.RowGap;

@@ -41,6 +41,7 @@ namespace SilentDeskPet.Presentation
         private readonly Dictionary<string, Interaction> interactions = new Dictionary<string, Interaction>();
         private GUISkin theme;
         private GUIStyle labelStyle, captionStyle, errorStyle, buttonStyle, navigationStyle, toggleHitStyle;
+        private GUIStyle valueLabelStyle;
         private GUIStyle surfaceStyle, windowStyle, outlineStyle;
         private Texture2D white, circle;
         private bool motionReduced;
@@ -66,6 +67,8 @@ namespace SilentDeskPet.Presentation
                 padding = new RectOffset(), margin = new RectOffset()
             };
             SetText(labelStyle, Palette.Text);
+            valueLabelStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.MiddleRight, wordWrap = false };
+            SetText(valueLabelStyle, Color.white);
             captionStyle = new GUIStyle(labelStyle) { fontSize = Metrics.CaptionFont };
             SetText(captionStyle, Palette.Secondary);
             errorStyle = new GUIStyle(captionStyle);
@@ -154,6 +157,119 @@ namespace SilentDeskPet.Presentation
             GUI.DrawTexture(rect, white);
             GUI.color = previous;
         }
+        private void DrawPill(Rect rect, Color color)
+        {
+            if (rect.width <= 0 || rect.height <= 0) return;
+            float h = rect.height;
+            Color previous = GUI.color;
+            GUI.color = color;
+            if (rect.width <= h)
+                GUI.DrawTexture(rect, circle);
+            else
+            {
+                GUI.DrawTexture(new Rect(rect.x, rect.y, h, h), circle);
+                GUI.DrawTexture(new Rect(rect.xMax - h, rect.y, h, h), circle);
+                GUI.DrawTexture(new Rect(rect.x + h * .5f, rect.y, rect.width - h, h), white);
+            }
+            GUI.color = previous;
+        }
+
+        private float SizeSlider(string id, Rect rowRect, Rect controlRect, float currentDip, float minDip, float maxDip,
+            float pixelScale, bool interactive, ref bool dragging, out bool hovered, out bool changed)
+        {
+            changed = false;
+            float safeScale = float.IsNaN(pixelScale) || float.IsInfinity(pixelScale) || pixelScale <= 0 ? 1f : pixelScale;
+            const float valueWidth = 64f, gap = 8f;
+            var valueRect = new Rect(controlRect.xMax - valueWidth, controlRect.y, valueWidth, controlRect.height);
+            var trackHit = new Rect(controlRect.x, controlRect.y, Mathf.Max(32f, controlRect.width - valueWidth - gap), controlRect.height);
+            const float trackHeight = 6f, knobSize = 16f, knobRadius = knobSize * .5f;
+            float knobMinX = trackHit.x + knobRadius;
+            float knobMaxX = Mathf.Max(knobMinX, trackHit.xMax - knobRadius);
+            var trackRect = new Rect(trackHit.x, trackHit.y + (trackHit.height - trackHeight) * .5f, trackHit.width, trackHeight);
+
+            var evt = Event.current;
+            int controlId = GUIUtility.GetControlID(id.GetHashCode(), FocusType.Passive, trackHit);
+            hovered = interactive && rowRect.Contains(evt.mousePosition);
+            bool trackHovered = interactive && trackHit.Contains(evt.mousePosition);
+            bool pressed = evt.type == EventType.MouseDown && evt.button == 0 && trackHovered;
+            bool ownsControl = GUIUtility.hotControl == controlId;
+            if (dragging && (!interactive || (evt.type == EventType.Repaint && !Input.GetMouseButton(0))))
+            {
+                dragging = false;
+                if (ownsControl) GUIUtility.hotControl = 0;
+            }
+
+            float SnapDip(float rawDip)
+            {
+                float clamped = Mathf.Clamp(rawDip, minDip, maxDip);
+                float px = Mathf.Round(clamped * safeScale);
+                return Mathf.Clamp(px / safeScale, minDip, maxDip);
+            }
+
+            if (interactive)
+            {
+                float next = currentDip;
+                if (pressed || (evt.type == EventType.MouseDrag && dragging && ownsControl))
+                {
+                    if (pressed)
+                    {
+                        dragging = true;
+                        sizeSliderControlId = controlId;
+                        GUIUtility.hotControl = controlId;
+                    }
+                    float t = Mathf.InverseLerp(knobMinX, knobMaxX, evt.mousePosition.x);
+                    next = SnapDip(Mathf.Lerp(minDip, maxDip, t));
+                    evt.Use();
+                }
+                else if (evt.type == EventType.MouseUp && dragging && (ownsControl || evt.button == 0))
+                {
+                    dragging = false;
+                    if (ownsControl) GUIUtility.hotControl = 0;
+                    evt.Use();
+                }
+                else if (evt.type == EventType.ScrollWheel && hovered && Mathf.Abs(evt.delta.y) > .001f)
+                {
+                    float deltaY = evt.delta.y;
+                    float dipDelta = (-deltaY / 3f) * 12f;
+                    if (Mathf.Abs(dipDelta * safeScale) < 1f) dipDelta = Mathf.Sign(-deltaY) / safeScale;
+                    next = SnapDip(currentDip + dipDelta);
+                    evt.Use();
+                }
+                if (Mathf.Abs(next - currentDip) > .001f)
+                {
+                    currentDip = next;
+                    changed = true;
+                }
+            }
+
+            var state = GetInteraction(id, rowRect, dragging);
+            float highlight = Mathf.Max(state.Hover.Value, dragging ? 1f : 0f);
+            if (evt.type == EventType.Repaint)
+            {
+                float norm = Mathf.InverseLerp(minDip, maxDip, currentDip);
+                float knobX = Mathf.Lerp(knobMinX, knobMaxX, norm);
+                DrawPill(trackRect, Palette.Line);
+                var fillRect = new Rect(trackRect.x, trackRect.y,
+                    Mathf.Max(trackHeight, knobX - trackRect.x + trackHeight * .5f), trackHeight);
+                DrawPill(fillRect, Color.Lerp(Palette.Accent, Palette.AccentHover, highlight));
+                if (highlight > 0)
+                {
+                    Color halo = Palette.Accent;
+                    halo.a = .32f * highlight;
+                    DrawPill(new Rect(knobX - 10f, trackHit.center.y - 10f, 20f, 20f), halo);
+                }
+                var knobRect = new Rect(knobX - knobRadius, trackHit.center.y - knobRadius, knobSize, knobSize);
+                DrawPill(knobRect, Color.Lerp(Palette.Text, Color.white, highlight));
+            }
+
+            int displayPx = Mathf.RoundToInt(currentDip * safeScale);
+            Color previous = GUI.contentColor;
+            GUI.contentColor = Color.Lerp(Palette.Text, Palette.Accent, highlight).gamma;
+            GUI.Label(valueRect, displayPx + " px", valueLabelStyle);
+            GUI.contentColor = previous;
+            return currentDip;
+        }
+
         private void FocusBorder(Rect rect, float amount)
         {
             if (amount <= .001f) return;
