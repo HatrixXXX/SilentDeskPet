@@ -1,0 +1,22 @@
+{
+  "name": "VRM10.MToon10",
+  "rootNamespace": "",
+  "references": [
+    "GUID:1cd941934d098654fa21a13f28346412"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "",
+      "define": "MTOON_URP"
+    }
+  ],
+  "noEngineReferences": false
+}

@@ -1,0 +1,2729 @@
+[
+ {
+  "id": 1,
+  "name": "登场问候",
+  "clip": "PET_INTRO",
+  "pathid": 478,
+  "layer": 0,
+  "base": "Intro",
+  "param": "Blend",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Intro",
+  "rate": 1.0,
+  "duration": 10.183349609375,
+  "sourceLength": 10.183349609375,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Intro",
+    "Blend",
+    0
+   ]
+  ],
+  "filename": "登场问候（PET_INTRO）.mp4"
+ },
+ {
+  "id": 2,
+  "name": "待机动作01",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 6.125030517578125,
+  "sourceLength": 2.45001220703125,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "待机动作01（PET_IDLE）.mp4"
+ },
+ {
+  "id": 3,
+  "name": "待机动作02",
+  "clip": "PET_IDLE_2",
+  "pathid": 470,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 5,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 13.333333969116211,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    5
+   ]
+  ],
+  "filename": "待机动作02（PET_IDLE_2）.mp4"
+ },
+ {
+  "id": 4,
+  "name": "待机动作03",
+  "clip": "PET_IDLE_3",
+  "pathid": 471,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 8,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 3.7333335876464844,
+  "sourceLength": 3.7333335876464844,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    8
+   ]
+  ],
+  "filename": "待机动作03（PET_IDLE_3）.mp4"
+ },
+ {
+  "id": 5,
+  "name": "待机动作04",
+  "clip": "PET_IDLE_4",
+  "pathid": 472,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 7,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 13.333333969116211,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    7
+   ]
+  ],
+  "filename": "待机动作04（PET_IDLE_4）.mp4"
+ },
+ {
+  "id": 6,
+  "name": "待机动作05",
+  "clip": "PET_IDLE_5",
+  "pathid": 473,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 9,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 9.500000953674316,
+  "sourceLength": 9.500000953674316,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    9
+   ]
+  ],
+  "filename": "待机动作05（PET_IDLE_5）.mp4"
+ },
+ {
+  "id": 7,
+  "name": "待机动作06",
+  "clip": "PET_IDLE_6",
+  "pathid": 474,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 14,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 5.6666669845581055,
+  "sourceLength": 5.6666669845581055,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    14
+   ]
+  ],
+  "filename": "待机动作06（PET_IDLE_6）.mp4"
+ },
+ {
+  "id": 8,
+  "name": "待机动作07",
+  "clip": "PET_IDLE_7",
+  "pathid": 475,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 17,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 9.333333969116211,
+  "sourceLength": 9.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    17
+   ]
+  ],
+  "filename": "待机动作07（PET_IDLE_7）.mp4"
+ },
+ {
+  "id": 9,
+  "name": "待机动作08",
+  "clip": "PET_IDLE_8",
+  "pathid": 476,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 18,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 6.000000476837158,
+  "sourceLength": 6.000000476837158,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    18
+   ]
+  ],
+  "filename": "待机动作08（PET_IDLE_8）.mp4"
+ },
+ {
+  "id": 10,
+  "name": "待机动作09",
+  "clip": "PET_IDLE_9",
+  "pathid": 477,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 12,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.7499999776482589,
+  "duration": 13.333335002263425,
+  "sourceLength": 10.000000953674316,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    12
+   ]
+  ],
+  "filename": "待机动作09（PET_IDLE_9）.mp4"
+ },
+ {
+  "id": 11,
+  "name": "待机动作10",
+  "clip": "PET_IDLE_10",
+  "pathid": 464,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 15,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.8500000506639511,
+  "duration": 12.941176821203726,
+  "sourceLength": 11.000000953674316,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    15
+   ]
+  ],
+  "filename": "待机动作10（PET_IDLE_10）.mp4"
+ },
+ {
+  "id": 12,
+  "name": "待机动作11",
+  "clip": "PET_IDLE_11",
+  "pathid": 465,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 16,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 10.166667699813843,
+  "sourceLength": 4.066667079925537,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    16
+   ]
+  ],
+  "filename": "待机动作11（PET_IDLE_11）.mp4"
+ },
+ {
+  "id": 13,
+  "name": "待机动作12",
+  "clip": "PET_IDLE_12",
+  "pathid": 466,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 13,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 8.666667342185974,
+  "sourceLength": 3.4666669368743896,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    13
+   ],
+   [
+    0,
+    "Wait For Dance",
+    "",
+    0
+   ]
+  ],
+  "filename": "待机动作12（PET_IDLE_12）.mp4"
+ },
+ {
+  "id": 14,
+  "name": "待机动作13",
+  "clip": "PET_IDLE_13",
+  "pathid": 467,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 11,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 10.33333420753479,
+  "sourceLength": 4.133333683013916,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    11
+   ]
+  ],
+  "filename": "待机动作13（PET_IDLE_13）.mp4"
+ },
+ {
+  "id": 15,
+  "name": "待机动作14",
+  "clip": "PET_IDLE_14",
+  "pathid": 468,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 6,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 10.916666984558105,
+  "sourceLength": 4.366666793823242,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    6
+   ]
+  ],
+  "filename": "待机动作14（PET_IDLE_14）.mp4"
+ },
+ {
+  "id": 16,
+  "name": "待机动作15",
+  "clip": "PET_IDLE_15",
+  "pathid": 469,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 10,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 11.916667222976685,
+  "sourceLength": 4.766666889190674,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    10
+   ]
+  ],
+  "filename": "待机动作15（PET_IDLE_15）.mp4"
+ },
+ {
+  "id": 17,
+  "name": "待机动作·追加01",
+  "clip": "PET_IDLE_UPDATE2_01",
+  "pathid": 496,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 16.5,
+  "sourceLength": 16.5,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    1
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    5
+   ]
+  ],
+  "filename": "待机动作·追加01（PET_IDLE_UPDATE2_01）.mp4"
+ },
+ {
+  "id": 18,
+  "name": "待机动作·追加02",
+  "clip": "PET_IDLE_UPDATE2_02",
+  "pathid": 497,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 13.23333740234375,
+  "sourceLength": 13.23333740234375,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    2
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    2
+   ]
+  ],
+  "filename": "待机动作·追加02（PET_IDLE_UPDATE2_02）.mp4"
+ },
+ {
+  "id": 19,
+  "name": "待机动作·追加03",
+  "clip": "PET_IDLE_UPDATE2_03",
+  "pathid": 498,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 11.41668701171875,
+  "sourceLength": 11.41668701171875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    3
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    3
+   ]
+  ],
+  "filename": "待机动作·追加03（PET_IDLE_UPDATE2_03）.mp4"
+ },
+ {
+  "id": 20,
+  "name": "待机动作·追加04",
+  "clip": "PET_IDLE_UPDATE2_04",
+  "pathid": 499,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 4,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 1.0,
+  "duration": 11.983367919921875,
+  "sourceLength": 11.983367919921875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    4
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    4
+   ]
+  ],
+  "filename": "待机动作·追加04（PET_IDLE_UPDATE2_04）.mp4"
+ },
+ {
+  "id": 21,
+  "name": "拖动角色",
+  "clip": "PET_DRAGGING",
+  "pathid": 482,
+  "layer": 0,
+  "base": "Drag",
+  "param": "Blend",
+  "value": 0,
+  "face": "Drag",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Drag",
+  "rate": 1.0,
+  "duration": 12.783333778381348,
+  "sourceLength": 12.783333778381348,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Drag",
+    "Blend",
+    0
+   ]
+  ],
+  "filename": "拖动角色（PET_DRAGGING）.mp4"
+ },
+ {
+  "id": 22,
+  "name": "摸头反应",
+  "clip": "PET_LAUGHING",
+  "pathid": 483,
+  "layer": 0,
+  "base": "Head Pat",
+  "param": "",
+  "value": 0,
+  "face": "Head Pat",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Head Pat",
+  "rate": 1.0,
+  "duration": 8.333333969116211,
+  "sourceLength": 8.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Head Pat",
+    "",
+    0
+   ]
+  ],
+  "filename": "摸头反应（PET_LAUGHING）.mp4"
+ },
+ {
+  "id": 23,
+  "name": "抚摸头发",
+  "clip": "FACE_HAIR_STROKE",
+  "pathid": 426,
+  "layer": 1,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Hair Stroke",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Hair Stroke",
+  "rate": 1.0,
+  "duration": 10.033333778381348,
+  "sourceLength": 10.033333778381348,
+  "manual": "",
+  "routes": [
+   [
+    1,
+    "Hair Stroke",
+    "",
+    0
+   ]
+  ],
+  "filename": "抚摸头发（FACE_HAIR_STROKE）.mp4"
+ },
+ {
+  "id": 24,
+  "name": "身体触碰反应",
+  "clip": "PET_POSE_3",
+  "pathid": 484,
+  "layer": 0,
+  "base": "Intime Region",
+  "param": "",
+  "value": 0,
+  "face": "Intime Region",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Intime Region",
+  "rate": 1.0,
+  "duration": 10.033333778381348,
+  "sourceLength": 5.000000476837158,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Intime Region",
+    "",
+    0
+   ]
+  ],
+  "filename": "身体触碰反应（PET_POSE_3）.mp4"
+ },
+ {
+  "id": 25,
+  "name": "说话",
+  "clip": "PET_TALKING",
+  "pathid": 500,
+  "layer": 2,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "Talk",
+  "walk": "Idle",
+  "state": "Talk",
+  "rate": 1.0,
+  "duration": 1.0,
+  "sourceLength": 1.0,
+  "manual": "",
+  "routes": [
+   [
+    2,
+    "Talk",
+    "",
+    0
+   ]
+  ],
+  "filename": "说话（PET_TALKING）.mp4"
+ },
+ {
+  "id": 26,
+  "name": "向左走",
+  "clip": "PET_WALK_LEFT",
+  "pathid": 479,
+  "layer": 4,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Walk Left",
+  "state": "Walk Left",
+  "rate": 1.0,
+  "duration": 1.4166666269302368,
+  "sourceLength": 1.4166666269302368,
+  "manual": "",
+  "routes": [
+   [
+    4,
+    "Walk Left",
+    "",
+    0
+   ]
+  ],
+  "filename": "向左走（PET_WALK_LEFT）.mp4"
+ },
+ {
+  "id": 27,
+  "name": "向右走",
+  "clip": "PET_WALK_RIGHT",
+  "pathid": 480,
+  "layer": 4,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Walk Right",
+  "state": "Walk Right",
+  "rate": 1.0,
+  "duration": 1.4166666269302368,
+  "sourceLength": 1.4166666269302368,
+  "manual": "",
+  "routes": [
+   [
+    4,
+    "Walk Right",
+    "",
+    0
+   ]
+  ],
+  "filename": "向右走（PET_WALK_RIGHT）.mp4"
+ },
+ {
+  "id": 28,
+  "name": "任务栏坐姿",
+  "clip": "KawaiiMacaronMotion02",
+  "pathid": 506,
+  "layer": 0,
+  "base": "Sitting",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Sitting",
+  "rate": 1.0,
+  "duration": 19.95833396911621,
+  "sourceLength": 19.95833396911621,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Sitting",
+    "",
+    0
+   ]
+  ],
+  "filename": "任务栏坐姿（KawaiiMacaronMotion02）.mp4"
+ },
+ {
+  "id": 29,
+  "name": "窗沿坐姿01",
+  "clip": "PET_SIT_01",
+  "pathid": 486,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 3.166748046875,
+  "sourceLength": 3.166748046875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    1
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    8
+   ]
+  ],
+  "filename": "窗沿坐姿01（PET_SIT_01）.mp4"
+ },
+ {
+  "id": 30,
+  "name": "窗沿坐姿02",
+  "clip": "PET_SIT_02",
+  "pathid": 487,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 6.4666748046875,
+  "sourceLength": 6.4666748046875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    2
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    7
+   ]
+  ],
+  "filename": "窗沿坐姿02（PET_SIT_02）.mp4"
+ },
+ {
+  "id": 31,
+  "name": "窗沿坐姿03",
+  "clip": "PET_SIT_03",
+  "pathid": 488,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 6.4666666984558105,
+  "sourceLength": 6.4666666984558105,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    3
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    6
+   ]
+  ],
+  "filename": "窗沿坐姿03（PET_SIT_03）.mp4"
+ },
+ {
+  "id": 32,
+  "name": "窗沿坐姿06",
+  "clip": "PET_SIT_06",
+  "pathid": 490,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 5,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 6.0,
+  "sourceLength": 6.0,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    5
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    13
+   ]
+  ],
+  "filename": "窗沿坐姿06（PET_SIT_06）.mp4"
+ },
+ {
+  "id": 33,
+  "name": "窗沿坐姿07",
+  "clip": "PET_SIT_07",
+  "pathid": 491,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 11,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 8.0,
+  "sourceLength": 8.0,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    11
+   ]
+  ],
+  "filename": "窗沿坐姿07（PET_SIT_07）.mp4"
+ },
+ {
+  "id": 34,
+  "name": "窗沿坐姿·补充",
+  "clip": "sit 1",
+  "pathid": 494,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 4,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 1.0,
+  "duration": 2.3166656494140625,
+  "sourceLength": 2.3166656494140625,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    4
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    9
+   ]
+  ],
+  "filename": "窗沿坐姿·补充（sit 1）.mp4"
+ },
+ {
+  "id": 35,
+  "name": "窗沿侧躺",
+  "clip": "BETA_PET_WINDOW_LAY",
+  "pathid": 485,
+  "layer": 0,
+  "base": "WindowSit",
+  "param": "WindowSitIndex",
+  "value": 10,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "WindowSit",
+  "rate": 2.0,
+  "duration": 9.979166984558105,
+  "sourceLength": 19.95833396911621,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    10
+   ],
+   [
+    0,
+    "WindowSit",
+    "WindowSitIndex",
+    12
+   ]
+  ],
+  "filename": "窗沿侧躺（BETA_PET_WINDOW_LAY）.mp4"
+ },
+ {
+  "id": 36,
+  "name": "睡眠",
+  "clip": "PET_SLEEPING",
+  "pathid": 495,
+  "layer": 0,
+  "base": "Sleeping",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Sleeping",
+  "rate": 0.6000000238418579,
+  "duration": 58.61111090139107,
+  "sourceLength": 35.16666793823242,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Sleeping",
+    "",
+    0
+   ]
+  ],
+  "filename": "睡眠（PET_SLEEPING）.mp4"
+ },
+ {
+  "id": 37,
+  "name": "向左侧躲藏",
+  "clip": "TEST_HIDE_LEFT",
+  "pathid": 492,
+  "layer": 0,
+  "base": "Hide Left",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Hide Left",
+  "rate": 1.0,
+  "duration": 1.0,
+  "sourceLength": 1.0,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Hide Left",
+    "",
+    0
+   ]
+  ],
+  "filename": "向左侧躲藏（TEST_HIDE_LEFT）.mp4"
+ },
+ {
+  "id": 38,
+  "name": "向右侧躲藏",
+  "clip": "TEST_HIDE_RIGHT",
+  "pathid": 493,
+  "layer": 0,
+  "base": "Hide Right",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Hide Right",
+  "rate": 1.0,
+  "duration": 1.0,
+  "sourceLength": 1.0,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Hide Right",
+    "",
+    0
+   ]
+  ],
+  "filename": "向右侧躲藏（TEST_HIDE_RIGHT）.mp4"
+ },
+ {
+  "id": 39,
+  "name": "闹钟提醒",
+  "clip": "BIG_SCREEN_01",
+  "pathid": 430,
+  "layer": 0,
+  "base": "Alarm",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Alarm",
+  "rate": 1.0,
+  "duration": 13.333333969116211,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Alarm",
+    "",
+    0
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    0
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    6
+   ]
+  ],
+  "filename": "闹钟提醒（BIG_SCREEN_01）.mp4"
+ },
+ {
+  "id": 40,
+  "name": "屏幕保护动作01",
+  "clip": "SCREEN_SAVER_01",
+  "pathid": 431,
+  "layer": 0,
+  "base": "Animation 1",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Animation 1",
+  "rate": 1.0,
+  "duration": 13.333333969116211,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    1
+   ],
+   [
+    0,
+    "Animation 1",
+    "",
+    0
+   ]
+  ],
+  "filename": "屏幕保护动作01（SCREEN_SAVER_01）.mp4"
+ },
+ {
+  "id": 41,
+  "name": "屏幕保护动作02",
+  "clip": "SCREEN_SAVER_02",
+  "pathid": 432,
+  "layer": 0,
+  "base": "Animation 2",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Animation 2",
+  "rate": 1.0,
+  "duration": 3.7333335876464844,
+  "sourceLength": 3.7333335876464844,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Animation 2",
+    "",
+    0
+   ]
+  ],
+  "filename": "屏幕保护动作02（SCREEN_SAVER_02）.mp4"
+ },
+ {
+  "id": 42,
+  "name": "屏幕保护动作03",
+  "clip": "SCREEN_SAVER_03",
+  "pathid": 433,
+  "layer": 0,
+  "base": "Animation 3",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Animation 3",
+  "rate": 1.0,
+  "duration": 13.333333969116211,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Animation 3",
+    "",
+    0
+   ]
+  ],
+  "filename": "屏幕保护动作03（SCREEN_SAVER_03）.mp4"
+ },
+ {
+  "id": 43,
+  "name": "屏幕保护动作04",
+  "clip": "SCREEN_SAVER_04",
+  "pathid": 434,
+  "layer": 0,
+  "base": "Screen Saver",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Screen Saver",
+  "rate": 1.0,
+  "duration": 16.733352661132812,
+  "sourceLength": 16.733352661132812,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Screen Saver",
+    "",
+    0
+   ]
+  ],
+  "filename": "屏幕保护动作04（SCREEN_SAVER_04）.mp4"
+ },
+ {
+  "id": 44,
+  "name": "舞蹈01",
+  "clip": "PET_DANCING",
+  "pathid": 439,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 14.216666221618652,
+  "sourceLength": 14.216666221618652,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    0
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    13
+   ]
+  ],
+  "filename": "舞蹈01（PET_DANCING）.mp4"
+ },
+ {
+  "id": 45,
+  "name": "舞蹈02",
+  "clip": "PET_DANCING_2",
+  "pathid": 444,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 0.6000000143051151,
+  "duration": 2.2222222354676973,
+  "sourceLength": 1.3333333730697632,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    1
+   ]
+  ],
+  "filename": "舞蹈02（PET_DANCING_2）.mp4"
+ },
+ {
+  "id": 46,
+  "name": "舞蹈03",
+  "clip": "PET_DANCING_3",
+  "pathid": 445,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 3.8499755859375,
+  "sourceLength": 3.8499755859375,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    2
+   ]
+  ],
+  "filename": "舞蹈03（PET_DANCING_3）.mp4"
+ },
+ {
+  "id": 47,
+  "name": "舞蹈04",
+  "clip": "PET_DANCING_4",
+  "pathid": 446,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 2.2666683197021484,
+  "sourceLength": 2.2666683197021484,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    3
+   ]
+  ],
+  "filename": "舞蹈04（PET_DANCING_4）.mp4"
+ },
+ {
+  "id": 48,
+  "name": "舞蹈05",
+  "clip": "PET_DANCING_5",
+  "pathid": 447,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 4,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 1.70001220703125,
+  "sourceLength": 1.70001220703125,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    4
+   ]
+  ],
+  "filename": "舞蹈05（PET_DANCING_5）.mp4"
+ },
+ {
+  "id": 49,
+  "name": "舞蹈06",
+  "clip": "PET_DANCING_6",
+  "pathid": 448,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 5,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 2.416667938232422,
+  "sourceLength": 2.416667938232422,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    5
+   ]
+  ],
+  "filename": "舞蹈06（PET_DANCING_6）.mp4"
+ },
+ {
+  "id": 50,
+  "name": "舞蹈07",
+  "clip": "PET_DANCING_7",
+  "pathid": 449,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 6,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.2499999813735487,
+  "duration": 4.013330137928278,
+  "sourceLength": 5.01666259765625,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    6
+   ]
+  ],
+  "filename": "舞蹈07（PET_DANCING_7）.mp4"
+ },
+ {
+  "id": 51,
+  "name": "舞蹈08",
+  "clip": "PET_DANCING_8",
+  "pathid": 450,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 7,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.2499999813735487,
+  "duration": 1.8799988073110399,
+  "sourceLength": 2.3499984741210938,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    7
+   ]
+  ],
+  "filename": "舞蹈08（PET_DANCING_8）.mp4"
+ },
+ {
+  "id": 52,
+  "name": "舞蹈09",
+  "clip": "PET_DANCING_9",
+  "pathid": 451,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 8,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 4.483333587646484,
+  "sourceLength": 4.483333587646484,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    8
+   ]
+  ],
+  "filename": "舞蹈09（PET_DANCING_9）.mp4"
+ },
+ {
+  "id": 53,
+  "name": "舞蹈10",
+  "clip": "PET_DANCING_10",
+  "pathid": 440,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 9,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 21.783334732055664,
+  "sourceLength": 21.783334732055664,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    9
+   ]
+  ],
+  "filename": "舞蹈10（PET_DANCING_10）.mp4"
+ },
+ {
+  "id": 54,
+  "name": "舞蹈11",
+  "clip": "PET_DANCING_11",
+  "pathid": 441,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 10,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 27.35000228881836,
+  "sourceLength": 27.35000228881836,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    10
+   ]
+  ],
+  "filename": "舞蹈11（PET_DANCING_11）.mp4"
+ },
+ {
+  "id": 55,
+  "name": "舞蹈12",
+  "clip": "PET_DANCING_12",
+  "pathid": 442,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 11,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 6.333333492279053,
+  "sourceLength": 6.333333492279053,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    11
+   ]
+  ],
+  "filename": "舞蹈12（PET_DANCING_12）.mp4"
+ },
+ {
+  "id": 56,
+  "name": "舞蹈13",
+  "clip": "PET_DANCING_13",
+  "pathid": 443,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 12,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 1.0,
+  "duration": 19.63333511352539,
+  "sourceLength": 19.63333511352539,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    12
+   ]
+  ],
+  "filename": "舞蹈13（PET_DANCING_13）.mp4"
+ },
+ {
+  "id": 57,
+  "name": "待机眨眼循环",
+  "clip": "FACE_IDLE_1",
+  "pathid": 427,
+  "layer": 1,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Face Loop",
+  "rate": 1.0,
+  "duration": 10.033333778381348,
+  "sourceLength": 10.033333778381348,
+  "manual": "",
+  "routes": [
+   [
+    1,
+    "Face Loop",
+    "",
+    0
+   ]
+  ],
+  "filename": "待机眨眼循环（FACE_IDLE_1）.mp4"
+ },
+ {
+  "id": 58,
+  "name": "脸部表情复位",
+  "clip": "FACE_RESET",
+  "pathid": 429,
+  "layer": 1,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Faceloop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Faceloop",
+  "rate": 1.0,
+  "duration": 1.9833333492279053,
+  "sourceLength": 1.9833333492279053,
+  "manual": "",
+  "routes": [
+   [
+    1,
+    "Faceloop",
+    "",
+    0
+   ]
+  ],
+  "filename": "脸部表情复位（FACE_RESET）.mp4"
+ },
+ {
+  "id": 59,
+  "name": "大屏常驻动作",
+  "clip": "BIG_SCREEN_01",
+  "pathid": 430,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.5,
+  "duration": 26.666667938232422,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Alarm",
+    "",
+    0
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    0
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    6
+   ]
+  ],
+  "filename": "大屏常驻动作（BIG_SCREEN_01）.mp4"
+ },
+ {
+  "id": 60,
+  "name": "大屏常驻动作02",
+  "clip": "SCREEN_SAVER_01",
+  "pathid": 431,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.5,
+  "duration": 26.666667938232422,
+  "sourceLength": 13.333333969116211,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    1
+   ],
+   [
+    0,
+    "Animation 1",
+    "",
+    0
+   ]
+  ],
+  "filename": "大屏常驻动作02（SCREEN_SAVER_01）.mp4"
+ },
+ {
+  "id": 61,
+  "name": "大屏待机01",
+  "clip": "PET_IDLE_UPDATE2_01",
+  "pathid": 496,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 5,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.6999999833106999,
+  "duration": 23.571429133415222,
+  "sourceLength": 16.5,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    1
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    5
+   ]
+  ],
+  "filename": "大屏待机01（PET_IDLE_UPDATE2_01）.mp4"
+ },
+ {
+  "id": 62,
+  "name": "大屏待机02",
+  "clip": "PET_IDLE_UPDATE2_02",
+  "pathid": 497,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.6999999833106999,
+  "duration": 18.904768168358714,
+  "sourceLength": 13.23333740234375,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    2
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    2
+   ]
+  ],
+  "filename": "大屏待机02（PET_IDLE_UPDATE2_02）.mp4"
+ },
+ {
+  "id": 63,
+  "name": "大屏待机03",
+  "clip": "PET_IDLE_UPDATE2_03",
+  "pathid": 498,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.6999999833106999,
+  "duration": 16.30955326273397,
+  "sourceLength": 11.41668701171875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    3
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    3
+   ]
+  ],
+  "filename": "大屏待机03（PET_IDLE_UPDATE2_03）.mp4"
+ },
+ {
+  "id": 64,
+  "name": "大屏待机04",
+  "clip": "PET_IDLE_UPDATE2_04",
+  "pathid": 499,
+  "layer": 0,
+  "base": "Big Screen",
+  "param": "BigScreenBlend",
+  "value": 4,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Big Screen",
+  "rate": 0.6999999833106999,
+  "duration": 17.1190974366109,
+  "sourceLength": 11.983367919921875,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    4
+   ],
+   [
+    0,
+    "Big Screen",
+    "BigScreenBlend",
+    4
+   ]
+  ],
+  "filename": "大屏待机04（PET_IDLE_UPDATE2_04）.mp4"
+ },
+ {
+  "id": 65,
+  "name": "等待自定义舞蹈",
+  "clip": "PET_IDLE_12",
+  "pathid": 466,
+  "layer": 0,
+  "base": "Wait For Dance",
+  "param": "",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Wait For Dance",
+  "rate": 1.0,
+  "duration": 3.4666669368743896,
+  "sourceLength": 3.4666669368743896,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    13
+   ],
+   [
+    0,
+    "Wait For Dance",
+    "",
+    0
+   ]
+  ],
+  "filename": "等待自定义舞蹈（PET_IDLE_12）.mp4"
+ },
+ {
+  "id": 66,
+  "name": "双眼眨眼",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 2.8,
+  "sourceLength": 2.45001220703125,
+  "manual": "Blink",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "双眼眨眼（Blink）.mp4"
+ },
+ {
+  "id": 67,
+  "name": "左眼眨眼",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 2.8,
+  "sourceLength": 2.45001220703125,
+  "manual": "Blink.L",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "左眼眨眼（Blink.L）.mp4"
+ },
+ {
+  "id": 68,
+  "name": "右眼眨眼",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 2.8,
+  "sourceLength": 2.45001220703125,
+  "manual": "Blink.R",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "右眼眨眼（Blink.R）.mp4"
+ },
+ {
+  "id": 69,
+  "name": "放松表情",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 2.8,
+  "sourceLength": 2.45001220703125,
+  "manual": "Relaxed",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "放松表情（Relaxed）.mp4"
+ },
+ {
+  "id": 70,
+  "name": "惊讶表情",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 2.8,
+  "sourceLength": 2.45001220703125,
+  "manual": "Surprised",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "惊讶表情（Surprised）.mp4"
+ },
+ {
+  "id": 71,
+  "name": "鼠标牵左手",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 8,
+  "sourceLength": 2.45001220703125,
+  "manual": "HandHolder.Left",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "鼠标牵左手（HandHolder.Left）.mp4"
+ },
+ {
+  "id": 72,
+  "name": "鼠标牵右手",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 8,
+  "sourceLength": 2.45001220703125,
+  "manual": "HandHolder.Right",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "鼠标牵右手（HandHolder.Right）.mp4"
+ },
+ {
+  "id": 73,
+  "name": "目光跟随鼠标",
+  "clip": "PET_IDLE",
+  "pathid": 463,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.4,
+  "duration": 8,
+  "sourceLength": 2.45001220703125,
+  "manual": "AvatarMouseTracking",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "filename": "目光跟随鼠标（AvatarMouseTracking）.mp4"
+ },
+ {
+  "id": 74,
+  "name": "男版模式·登场",
+  "clip": "HUS_IDLE09",
+  "pathid": 462,
+  "layer": 0,
+  "base": "Intro",
+  "param": "Blend",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Intro",
+  "rate": 1.0,
+  "duration": 3.5833334922790527,
+  "sourceLength": 3.5833334922790527,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Intro",
+    "Blend",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    8
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    15
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·登场（HUS_IDLE09）.mp4"
+ },
+ {
+  "id": 75,
+  "name": "男版模式·拖动",
+  "clip": "HUS_DRAG",
+  "pathid": 453,
+  "layer": 0,
+  "base": "Drag",
+  "param": "Blend",
+  "value": 0,
+  "face": "Drag",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Drag",
+  "rate": 1.0,
+  "duration": 4.5,
+  "sourceLength": 4.5,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Drag",
+    "Blend",
+    0
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·拖动（HUS_DRAG）.mp4"
+ },
+ {
+  "id": 76,
+  "name": "男版模式·待机01",
+  "clip": "HUS_IDLE01",
+  "pathid": 454,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 13.641026080571692,
+  "sourceLength": 8.866666793823242,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    19
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机01（HUS_IDLE01）.mp4"
+ },
+ {
+  "id": 77,
+  "name": "男版模式·待机02",
+  "clip": "HUS_IDLE02",
+  "pathid": 455,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 16.410257192758422,
+  "sourceLength": 10.666666984558105,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    1
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    13
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机02（HUS_IDLE02）.mp4"
+ },
+ {
+  "id": 78,
+  "name": "男版模式·待机03",
+  "clip": "HUS_IDLE03",
+  "pathid": 456,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 6.564103023822497,
+  "sourceLength": 4.266666889190674,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    2
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    10
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    18
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机03（HUS_IDLE03）.mp4"
+ },
+ {
+  "id": 79,
+  "name": "男版模式·待机04",
+  "clip": "HUS_IDLE04",
+  "pathid": 457,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 15.256411018279891,
+  "sourceLength": 9.916666984558105,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    3
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    14
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机04（HUS_IDLE04）.mp4"
+ },
+ {
+  "id": 80,
+  "name": "男版模式·待机05",
+  "clip": "HUS_IDLE05",
+  "pathid": 458,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 4,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 6.871795043578516,
+  "sourceLength": 4.4666666984558105,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    4
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    9
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机05（HUS_IDLE05）.mp4"
+ },
+ {
+  "id": 81,
+  "name": "男版模式·待机06",
+  "clip": "HUS_IDLE06",
+  "pathid": 459,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 5,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 9.717949527502071,
+  "sourceLength": 6.316667079925537,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    5
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    11
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    16
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机06（HUS_IDLE06）.mp4"
+ },
+ {
+  "id": 82,
+  "name": "男版模式·待机07",
+  "clip": "HUS_IDLE07",
+  "pathid": 460,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 6,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 4.897436082821628,
+  "sourceLength": 3.183333396911621,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    6
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    12
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机07（HUS_IDLE07）.mp4"
+ },
+ {
+  "id": 83,
+  "name": "男版模式·待机08",
+  "clip": "HUS_IDLE08",
+  "pathid": 461,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 7,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 16.230769814436258,
+  "sourceLength": 10.550000190734863,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    7
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    17
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机08（HUS_IDLE08）.mp4"
+ },
+ {
+  "id": 84,
+  "name": "男版模式·待机09",
+  "clip": "HUS_IDLE09",
+  "pathid": 462,
+  "layer": 0,
+  "base": "Idle",
+  "param": "IdleIndex",
+  "value": 8,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Idle",
+  "rate": 0.6499999883770945,
+  "duration": 5.512820855929306,
+  "sourceLength": 3.5833334922790527,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Intro",
+    "Blend",
+    0
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    8
+   ],
+   [
+    0,
+    "Idle",
+    "IdleIndex",
+    15
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·待机09（HUS_IDLE09）.mp4"
+ },
+ {
+  "id": 85,
+  "name": "男版模式·舞蹈01",
+  "clip": "HUS_DANCE_01",
+  "pathid": 435,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 0,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 0.8,
+  "duration": 19.95833396911621,
+  "sourceLength": 15.966667175292969,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    0
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    4
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    8
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    13
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·舞蹈01（HUS_DANCE_01）.mp4"
+ },
+ {
+  "id": 86,
+  "name": "男版模式·舞蹈02",
+  "clip": "HUS_DANCE_02",
+  "pathid": 436,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 1,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 0.8,
+  "duration": 32.70833492279053,
+  "sourceLength": 26.166667938232422,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    1
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    5
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    9
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    12
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·舞蹈02（HUS_DANCE_02）.mp4"
+ },
+ {
+  "id": 87,
+  "name": "男版模式·舞蹈03",
+  "clip": "HUS_DANCE_03",
+  "pathid": 437,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 2,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 0.8,
+  "duration": 15.437500476837158,
+  "sourceLength": 12.350000381469727,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    2
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    6
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    10
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·舞蹈03（HUS_DANCE_03）.mp4"
+ },
+ {
+  "id": 88,
+  "name": "男版模式·舞蹈04",
+  "clip": "HUS_DANCE_04",
+  "pathid": 438,
+  "layer": 0,
+  "base": "Dance",
+  "param": "DanceIndex",
+  "value": 3,
+  "face": "Face Loop",
+  "speak": "None",
+  "walk": "Idle",
+  "state": "Dance",
+  "rate": 0.8,
+  "duration": 7.916666865348816,
+  "sourceLength": 6.333333492279053,
+  "manual": "",
+  "routes": [
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    3
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    7
+   ],
+   [
+    0,
+    "Dance",
+    "DanceIndex",
+    11
+   ]
+  ],
+  "male": true,
+  "filename": "男版模式·舞蹈04（HUS_DANCE_04）.mp4"
+ }
+]

@@ -1,0 +1,8 @@
+SilentDeskPet.exe
+UnityPlayer.dll
+SilentDeskPet_Data/data.unity3d
+SilentDeskPet_Data/Managed/SilentDeskPet.Runtime.dll
+SilentDeskPet_Data/Managed/NAudio.Core.dll
+SilentDeskPet_Data/Managed/NAudio.Wasapi.dll
+SilentDeskPet_Data/Plugins/x86_64/LibUniWinC.dll
+MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll

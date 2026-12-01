@@ -1,0 +1,15 @@
+{
+  "name": "SilentDeskPet.Runtime",
+  "rootNamespace": "SilentDeskPet",
+  "references": [
+    "Kirurobo.UniWindowController",
+    "VRM10",
+    "UniGLTF",
+    "UniHumanoid",
+    "VRM10.MToon10"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": true,
+  "autoReferenced": true
+}

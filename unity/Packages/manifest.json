@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "com.kirurobo.uniwinc": "file:com.kirurobo.uniwinc",
+    "com.unity.test-framework": "1.6.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.inputsystem": "1.14.2",
+    "com.unity.modules.cloth": "1.0.0",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.director": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.vrmc.gltf": "file:com.vrmc.gltf",
+    "com.vrmc.vrm": "file:com.vrmc.vrm",
+    "com.unity.modules.assetbundle": "1.0.0",
+    "com.unity.timeline": "1.7.6"
+  }
+}
+

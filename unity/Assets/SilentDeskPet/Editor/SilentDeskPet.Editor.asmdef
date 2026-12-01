@@ -1,0 +1,14 @@
+{
+  "name": "SilentDeskPet.Editor",
+  "references": [
+    "SilentDeskPet.Runtime",
+    "VRM10",
+    "UniGLTF",
+    "UniHumanoid",
+    "VRM10.MToon10"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

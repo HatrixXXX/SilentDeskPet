@@ -1,0 +1,4 @@
+<linker>
+  <assembly fullname="NAudio.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="NAudio.Wasapi" preserve="all" ignoreIfMissing="1" />
+</linker>

@@ -1,0 +1,22 @@
+{
+  "name": "FastSpringBone10",
+  "rootNamespace": "",
+  "references": [
+    "GUID:3e5d614bc16b50d41bd94c8d7444ca46"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": true,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.burst",
+      "expression": "0.0.1",
+      "define": "ENABLE_SPRINGBONE_BURST"
+    }
+  ],
+  "noEngineReferences": false
+}
