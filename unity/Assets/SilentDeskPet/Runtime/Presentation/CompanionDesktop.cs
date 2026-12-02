@@ -263,13 +263,13 @@ namespace SilentDeskPet.Presentation
         {
             var delta=pet.Actor.ConsumeTravel();
             bool isIntro=pet.Actor.AppliedQAction=="action.001";
-            if(delta.sqrMagnitude<1e-12f || pet.SurfaceId!=null || (pet.Actor.IsPreviewing && !isIntro))return;
+            if(!Config.MovementEnabled || delta.sqrMagnitude<1e-12f || pet.SurfaceId!=null || (pet.Actor.IsPreviewing && !isIntro))return;
             var owner=OwnerOf(pet);if(owner==null)return;
             double pixels=100.0*Virtual.Height/Screen.height;
-            var foot=pet.Navigator.Position;
             double dx=delta.x*pixels;
-            double dy=isIntro?0:delta.z*pixels*.45;
-            var next=DesktopPlacement.Park(new DesktopPoint(foot.X+dx,foot.Y+dy),
+            if(Math.Abs(dx)<1e-6)return;
+            var foot=pet.Navigator.Position;
+            var next=DesktopPlacement.Park(new DesktopPoint(foot.X+dx,foot.Y),
                 pet.Width,pet.Height,owner.WorkArea);
             pet.Navigator.Place(next,pet.Width,pet.Height,SingleDisplay(owner));
             pet.Actor.Position=pet.Navigator.Position;

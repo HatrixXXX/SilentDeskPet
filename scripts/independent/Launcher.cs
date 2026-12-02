@@ -172,7 +172,7 @@ namespace SilentDeskPet.Independent
                     { "launcher", Path.Combine(root, "启动桌宠.exe") },
                     { "portableRoot", root },
                     { "pipe", "SilentDeskPet.Bridge.v1" },
-                    { "version", "1.0.9" }
+                    { "version", "1.0.10" }
                 };
                 File.WriteAllText(Path.Combine(directory, "install.json"), new JavaScriptSerializer().Serialize(pointer), new UTF8Encoding(false));
             }

@@ -322,8 +322,8 @@ namespace SilentDeskPet.Presentation
             if(action!=null && CatalogPlayback && (!attached || preview) && !held && transitionId==null &&
                 (action.Trigger=="dance" || action.Trigger=="intro" || action.Trigger=="idle" || action.Trigger=="edge"))
             {
-                // Move the desktop foot by the animated planar travel once. Leave torso lift
-                // and small weight shifts on the rig. Depth projects into the desktop floor.
+                // Move the desktop foot horizontally by the animated travel once. Leave torso lift
+                // and small weight shifts on the rig without shifting vertical screen height.
                 var planar=qMotion.PlanarOffset;
                 bool isIntro=action.Trigger=="intro";
                 var offset=isIntro
