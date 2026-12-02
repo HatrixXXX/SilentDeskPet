@@ -178,7 +178,6 @@ namespace SilentDeskPet.Presentation
             float pixelScale, bool interactive, ref bool dragging, out bool hovered, out bool changed)
         {
             changed = false;
-            float safeScale = float.IsNaN(pixelScale) || float.IsInfinity(pixelScale) || pixelScale <= 0 ? 1f : pixelScale;
             const float valueWidth = 64f, gap = 8f;
             var valueRect = new Rect(controlRect.xMax - valueWidth, controlRect.y, valueWidth, controlRect.height);
             var trackHit = new Rect(controlRect.x, controlRect.y, Mathf.Max(32f, controlRect.width - valueWidth - gap), controlRect.height);
@@ -202,8 +201,8 @@ namespace SilentDeskPet.Presentation
             float SnapDip(float rawDip)
             {
                 float clamped = Mathf.Clamp(rawDip, minDip, maxDip);
-                float px = Mathf.Round(clamped * safeScale);
-                return Mathf.Clamp(px / safeScale, minDip, maxDip);
+                float px = Mathf.Round(clamped * pixelScale);
+                return Mathf.Clamp(px / pixelScale, minDip, maxDip);
             }
 
             if (interactive)
@@ -229,10 +228,9 @@ namespace SilentDeskPet.Presentation
                 }
                 else if (evt.type == EventType.ScrollWheel && hovered && Mathf.Abs(evt.delta.y) > .001f)
                 {
-                    float deltaY = evt.delta.y;
-                    float dipDelta = (-deltaY / 3f) * 12f;
-                    if (Mathf.Abs(dipDelta * safeScale) < 1f) dipDelta = Mathf.Sign(-deltaY) / safeScale;
-                    next = SnapDip(currentDip + dipDelta);
+                    float scroll = -evt.delta.y;
+                    float stepPx = Mathf.Max(1f, Mathf.Round(Mathf.Abs(scroll) * (12f / 3f)));
+                    next = SnapDip(SnapDip(currentDip) + Mathf.Sign(scroll) * stepPx / pixelScale);
                     evt.Use();
                 }
                 if (Mathf.Abs(next - currentDip) > .001f)
@@ -262,7 +260,7 @@ namespace SilentDeskPet.Presentation
                 DrawPill(knobRect, Color.Lerp(Palette.Text, Color.white, highlight));
             }
 
-            int displayPx = Mathf.RoundToInt(currentDip * safeScale);
+            int displayPx = Mathf.RoundToInt(currentDip * pixelScale);
             Color previous = GUI.contentColor;
             GUI.contentColor = Color.Lerp(Palette.Text, Palette.Accent, highlight).gamma;
             GUI.Label(valueRect, displayPx + " px", valueLabelStyle);

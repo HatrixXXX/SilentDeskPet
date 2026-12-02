@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -59,6 +60,10 @@ namespace SilentDeskPet.Presentation
         private Camera view;
         private Mutex singleton;
         private IntPtr hwnd, oldForeground;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private static IntPtr startupUnityWindow;
+        private bool startupWindowCloaked;
+#endif
         private Font font;
         private bool ownsFont;
         private string fatal, notice, saveError;
@@ -80,7 +85,18 @@ namespace SilentDeskPet.Presentation
         private AppSettings Config => document.Settings;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
-        private static void ConfigureDpi() { DesktopHostFactory.EnablePerMonitorV2Awareness(); }
+        private static void ConfigureDpi()
+        {
+            DesktopHostFactory.EnablePerMonitorV2Awareness();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            IntPtr found = FindUnityPlayerWindow();
+            if (found != IntPtr.Zero)
+            {
+                startupUnityWindow = found;
+                ApplyHiddenStartupStyle(found);
+            }
+#endif
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -100,6 +116,13 @@ namespace SilentDeskPet.Presentation
 #if !UNITY_EDITOR
                 singleton = new Mutex(true, "Local\\SilentDeskPet.UserSession", out bool first);
                 if (!first) { Application.Quit(); yield break; }
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                hwnd = FindUnityPlayerWindow();
+                if (hwnd == IntPtr.Zero) throw new InvalidOperationException("无法取得 Unity 桌面窗口句柄。");
+                startupUnityWindow = hwnd;
+                ApplyHiddenStartupStyle(hwnd);
+                startupWindowCloaked = true;
 #endif
                 RuntimeFiles.StartLogging();
                 store = new AtomicDocumentStore(RuntimeFiles.DataDirectory, new UnityTextSerializer());
@@ -121,8 +144,6 @@ namespace SilentDeskPet.Presentation
                 if (character == null) throw new FileNotFoundException("角色资源未完成导入。请在 Unity 菜单 SilentDeskPet → 生成工程资源 后运行。");
                 host = DesktopHostFactory.Create();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                hwnd = FindUnityPlayerWindow();
-                if (hwnd == IntPtr.Zero) throw new InvalidOperationException("无法取得 Unity 桌面窗口句柄。");
                 window = gameObject.AddComponent<UniWindowController>();
                 window.targetWindowHandle = hwnd;
                 window.isHitTestEnabled = false;
@@ -131,6 +152,7 @@ namespace SilentDeskPet.Presentation
                 window.isTransparent = true;
                 window.isTopmost = true;
                 window.allowDropFiles = false;
+                ShowWindow(hwnd, 4 /* SW_SHOWNOACTIVATE */);
 #endif
                 host.KeyboardPulse += OnKeyboard;
                 host.DisplayChanged += DisplayChanged;
@@ -147,6 +169,15 @@ namespace SilentDeskPet.Presentation
                 host.Initialize(hwnd);
                 host.SetInteractive(false);
                 host.MoveResizeToVirtualDesktop();
+            }
+            catch (Exception e) { Fail(e); }
+            if (fatal != null) yield break;
+
+            // Let Unity apply the native resize before sizing and positioning the actor.
+            yield return null;
+            try
+            {
+                view.orthographicSize = Screen.height / 200f;
                 ApplySettings();
                 {
                     audio = new SystemAudioService(); audio.Configure(Config.AudioSensitivity); audio.Enabled = true; audio.Start();
@@ -159,6 +190,21 @@ namespace SilentDeskPet.Presentation
                 Spawn(0, initial);
                 ready = true;
                 Save();
+            }
+            catch (Exception e) { Fail(e); }
+            if (fatal != null) yield break;
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            yield return new WaitForEndOfFrame();
+            yield return new WaitForEndOfFrame();
+            if (startupWindowCloaked)
+            {
+                SetWindowCloaked(hwnd, false);
+                startupWindowCloaked = false;
+            }
+#endif
+            try
+            {
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "--open-settings") >= 0)
                     OpenSettings(pets[0].Actor.Position);
             }
@@ -629,10 +675,11 @@ namespace SilentDeskPet.Presentation
         }
         private void OnWheel(DesktopPoint point, int delta)
         {
-            if (!ready || settings.IsOpen || dismissPress || pressed != null || host.IsSuspended) return;
+            if (delta == 0 || !ready || settings.IsOpen || dismissPress || pressed != null || host.IsSuspended) return;
             var gui = PointToGui(point);
             if (HitPet(gui) == null) return;
-            float next = Mathf.Clamp(Config.SizeDip + delta * (12f / 120f), 120, 600);
+            float step = Mathf.Max(1f, Mathf.Round(Mathf.Abs(delta) * (12f / 120f)));
+            float next = Mathf.Clamp(Mathf.Round(Config.SizeDip) + Math.Sign(delta) * step, 150, 400);
             if (next == Config.SizeDip) return;
             Config.SizeDip = next;
             dirty = true;
@@ -701,7 +748,6 @@ namespace SilentDeskPet.Presentation
             if (!pets.TryGetValue(0, out var main)) return;
             settings.UiScale = SettingsScale(main);
             settings.ActorScale = Config.SizeDip;
-            settings.DisplayPixelScale = Dpi(main.Actor.Position) / 96f;
             settings.Open(SettingsWorkArea(main), SettingsAnchor(main), SettingsActorRect(main));
         }
         private float SettingsScale(Pet pet)
@@ -731,7 +777,6 @@ namespace SilentDeskPet.Presentation
         {
             settings.UiScale = SettingsScale(pet);
             settings.ActorScale = Config.SizeDip;
-            settings.DisplayPixelScale = Dpi(pet.Actor.Position) / 96f;
             settings.Reposition(SettingsWorkArea(pet), SettingsAnchor(pet), SettingsActorRect(pet),
                 pet.Actor.Walking || pet.Actor.IsHeld || pet.SurfaceId != null);
         }
@@ -819,6 +864,17 @@ namespace SilentDeskPet.Presentation
         private void Fail(Exception e)
         {
             fatal = e.Message; Debug.LogException(e);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (hwnd != IntPtr.Zero)
+            {
+                SetWindowCloaked(hwnd, false);
+                startupWindowCloaked = false;
+                ShowWindow(hwnd, 5 /* SW_SHOW */);
+                // Early failures still need space for the error panel and its exit button.
+                if (Screen.width < 640 || Screen.height < 220)
+                    SetWindowPos(hwnd, IntPtr.Zero, 0, 0, Math.Max(Screen.width, 680), Math.Max(Screen.height, 260), 0x2u | 0x4u | 0x10u);
+            }
+#endif
             try
             {
                 if (window != null) window.isClickThrough = false;
@@ -835,6 +891,13 @@ namespace SilentDeskPet.Presentation
         }
         private void OnDestroy()
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (startupWindowCloaked && hwnd != IntPtr.Zero)
+            {
+                SetWindowCloaked(hwnd, false);
+                startupWindowCloaked = false;
+            }
+#endif
             CancelPress();
             if (settings != null)
             {
@@ -866,19 +929,104 @@ namespace SilentDeskPet.Presentation
         }
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private static void SetWindowCloaked(IntPtr windowHandle, bool cloaked)
+        {
+            if (windowHandle == IntPtr.Zero) return;
+            int flag = cloaked ? 1 : 0;
+            try { DwmSetWindowAttribute(windowHandle, 13u /* DWMWA_CLOAK */, ref flag, 4u); }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+        }
+
+        private static void ApplyHiddenStartupStyle(IntPtr windowHandle)
+        {
+            if (windowHandle == IntPtr.Zero) return;
+            if (GetAncestor(windowHandle, 1u /* GA_PARENT */) != GetDesktopWindow())
+            {
+                ShowWindow(windowHandle, 0 /* SW_HIDE */);
+                SetParent(windowHandle, IntPtr.Zero);
+                const int styleIndex = -16;
+                const long child = 0x40000000L, frame = 0x00CF0000L, popup = 0x80000000L;
+                long windowStyle = IntPtr.Size == 8 ? GetWindowLongPtr64(windowHandle, styleIndex).ToInt64() : GetWindowLong32(windowHandle, styleIndex);
+                windowStyle = (windowStyle & ~(child | frame)) | popup;
+                if (IntPtr.Size == 8)
+                {
+                    SetWindowLongPtr64(windowHandle, styleIndex, new IntPtr(windowStyle));
+                    SetWindowLongPtr64(windowHandle, -8 /* GWLP_HWNDPARENT */, IntPtr.Zero);
+                }
+                else
+                {
+                    SetWindowLong32(windowHandle, styleIndex, unchecked((int)windowStyle));
+                    SetWindowLong32(windowHandle, -8 /* GWLP_HWNDPARENT */, 0);
+                }
+            }
+            SetWindowCloaked(windowHandle, true);
+
+            const int exStyleIndex = -20;
+            const long appWindow = 0x40000, toolWindow = 0x80, noActivate = 0x08000000, transparent = 0x20, layered = 0x80000;
+            long style = IntPtr.Size == 8 ? GetWindowLongPtr64(windowHandle, exStyleIndex).ToInt64() : GetWindowLong32(windowHandle, exStyleIndex);
+            style = (style & ~(appWindow | layered)) | toolWindow | noActivate | transparent;
+            if (IntPtr.Size == 8) SetWindowLongPtr64(windowHandle, exStyleIndex, new IntPtr(style));
+            else SetWindowLong32(windowHandle, exStyleIndex, unchecked((int)style));
+            const uint refreshStyle = 0x1u | 0x2u | 0x4u | 0x10u | 0x20u;
+            SetWindowPos(windowHandle, IntPtr.Zero, 0, 0, 0, 0, refreshStyle);
+        }
+
+        private static IntPtr TryGetParentHwndArg()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], "-parentHWND", StringComparison.OrdinalIgnoreCase) &&
+                    Int64.TryParse(args[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long value) && value != 0)
+                    return new IntPtr(value);
+            }
+            return IntPtr.Zero;
+        }
+
         private static IntPtr FindUnityPlayerWindow()
         {
+            if (startupUnityWindow != IntPtr.Zero && IsWindow(startupUnityWindow)) return startupUnityWindow;
             uint threadId = GetCurrentThreadId();
-            IntPtr unityWindow = IntPtr.Zero, fallback = IntPtr.Zero;
+            IntPtr titledUnityWindow = IntPtr.Zero, untitledUnityWindow = IntPtr.Zero, fallback = IntPtr.Zero;
             var className = new System.Text.StringBuilder(256);
+            var title = new System.Text.StringBuilder(256);
+            IntPtr parentArg = TryGetParentHwndArg();
+            if (parentArg != IntPtr.Zero && IsWindow(parentArg))
+            {
+                EnumThreadWindowsCallback childCallback = (candidate, parameter) =>
+                {
+                    if (GetWindowThreadProcessId(candidate, out _) != threadId) return true;
+                    className.Clear();
+                    if (GetClassNameW(candidate, className, className.Capacity) == 0 ||
+                        className.ToString() != "UnityWndClass") return true;
+                    title.Clear();
+                    if (GetWindowTextW(candidate, title, title.Capacity) > 0 && !string.IsNullOrWhiteSpace(title.ToString()))
+                    {
+                        titledUnityWindow = candidate;
+                        return false;
+                    }
+                    if (untitledUnityWindow == IntPtr.Zero) untitledUnityWindow = candidate;
+                    return true;
+                };
+                EnumChildWindows(parentArg, childCallback, IntPtr.Zero);
+                GC.KeepAlive(childCallback);
+                if (titledUnityWindow != IntPtr.Zero) return titledUnityWindow;
+                if (untitledUnityWindow != IntPtr.Zero) return untitledUnityWindow;
+            }
             EnumThreadWindowsCallback callback = (candidate, parameter) =>
             {
                 className.Clear();
                 if (GetClassNameW(candidate, className, className.Capacity) > 0 &&
                     className.ToString() == "UnityWndClass")
                 {
-                    unityWindow = candidate;
-                    return false;
+                    title.Clear();
+                    if (GetWindowTextW(candidate, title, title.Capacity) > 0 && !string.IsNullOrWhiteSpace(title.ToString()))
+                    {
+                        titledUnityWindow = candidate;
+                        return false;
+                    }
+                    if (untitledUnityWindow == IntPtr.Zero) untitledUnityWindow = candidate;
                 }
                 if (fallback == IntPtr.Zero && IsWindowVisible(candidate) &&
                     GetWindow(candidate, 4) == IntPtr.Zero)
@@ -887,7 +1035,8 @@ namespace SilentDeskPet.Presentation
             };
             EnumThreadWindows(threadId, callback, IntPtr.Zero);
             GC.KeepAlive(callback);
-            if (unityWindow != IntPtr.Zero) return unityWindow;
+            if (titledUnityWindow != IntPtr.Zero) return titledUnityWindow;
+            if (untitledUnityWindow != IntPtr.Zero) return untitledUnityWindow;
             if (fallback != IntPtr.Zero) return fallback;
             IntPtr active = GetActiveWindow();
             if (active != IntPtr.Zero && GetWindowThreadProcessId(active, out _) == threadId)
@@ -908,14 +1057,36 @@ namespace SilentDeskPet.Presentation
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool EnumThreadWindows(uint threadId, EnumThreadWindowsCallback callback, IntPtr parameter);
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsWindow(IntPtr window);
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool EnumChildWindows(IntPtr parent, EnumThreadWindowsCallback callback, IntPtr parameter);
         [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern int GetClassNameW(IntPtr window, System.Text.StringBuilder className, int maxCount);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int GetWindowTextW(IntPtr window, System.Text.StringBuilder title, int maxCount);
+        [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr window, uint flags);
+        [DllImport("user32.dll")] private static extern IntPtr GetDesktopWindow();
+        [DllImport("user32.dll")] private static extern IntPtr SetParent(IntPtr window, IntPtr parent);
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool IsWindowVisible(IntPtr window);
         [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);
         [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, uint attribute, ref int value, uint size);
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ShowWindow(IntPtr hwnd, int command);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)] private static extern IntPtr GetWindowLongPtr64(IntPtr hwnd, int index);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)] private static extern int GetWindowLong32(IntPtr hwnd, int index);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)] private static extern IntPtr SetWindowLongPtr64(IntPtr hwnd, int index, IntPtr value);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW", SetLastError = true)] private static extern int SetWindowLong32(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
 #endif
 
         [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);

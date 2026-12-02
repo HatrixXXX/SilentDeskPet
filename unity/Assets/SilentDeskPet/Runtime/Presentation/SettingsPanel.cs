@@ -35,7 +35,6 @@ namespace SilentDeskPet.Presentation
         public Rect Bounds { get; private set; }
         public float UiScale = 1;
         public float ActorScale = 1;
-        public float DisplayPixelScale = 1;
         public event Action Changed;
         public event Action Closed;
         public event Action<string> PreviewRequested;
@@ -207,8 +206,8 @@ namespace SilentDeskPet.Presentation
             Rect sizeRow = new Rect(body.x, sizeRowTop, body.width, Mathf.Max(Metrics.Control, y - Metrics.RowGap - sizeRowTop));
             var evt = Event.current;
             bool sizeScroll = evt.type == EventType.ScrollWheel && Mathf.Abs(evt.delta.y) > .001f;
-            float nextSize = SizeSlider("settings.size", sizeRow, sizeControl, Settings.SizeDip, 120f, 600f,
-                DisplayPixelScale, !languagesOpen, ref draggingSizeSlider, out sizeRowHovered, out bool sizeChanged);
+            float nextSize = SizeSlider("settings.size", sizeRow, sizeControl, Settings.SizeDip, 150f, 400f,
+                1f, !languagesOpen, ref draggingSizeSlider, out sizeRowHovered, out bool sizeChanged);
             if (sizeChanged || sizeScroll && sizeRowHovered)
                 holdPlacementUntil = Time.realtimeSinceStartupAsDouble + .8;
             if (sizeChanged)

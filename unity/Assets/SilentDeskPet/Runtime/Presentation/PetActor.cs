@@ -335,7 +335,7 @@ namespace SilentDeskPet.Presentation
                 && (settings==null||settings.GazeEnabled)
                 && !held
                 && transitionId==null
-                && (action==null||action.Trigger=="idle")
+                && (action==null||action.Trigger=="idle"||action.Trigger=="sit")
                 && !facingSuppressedForTurn
                 && !gazeBlocked;
             gaze.Apply(cursorWorld,track,dt);

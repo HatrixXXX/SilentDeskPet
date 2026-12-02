@@ -19,7 +19,7 @@ namespace SilentDeskPet.Core
             if (settings.Version < DocumentVersion) { settings.MovementEnabled = true; settings.GazeEnabled = true; }
             settings.Version = DocumentVersion;
             settings.AlwaysOnTop = true;
-            settings.SizeDip = (float)Range(settings.SizeDip, 120, 600, 240);
+            settings.SizeDip = (float)Range(settings.SizeDip, 150, 400, 240);
             settings.AudioSensitivity = (float)Range(settings.AudioSensitivity, 0.1, 5, 1);
             settings.CloneLimit = Math.Max(1, Math.Min(6, settings.CloneLimit));
             // These timings are product behaviour, not advanced user controls.

@@ -290,7 +290,7 @@ namespace SilentDeskPet.Editor
             PlayerSettings.companyName="SilentDeskPet";PlayerSettings.productName="Silent 桌宠";PlayerSettings.bundleVersion="1.0.0";
             PlayerSettings.runInBackground=true;PlayerSettings.resizableWindow=true;
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.allowFullscreenSwitch=false;
-            PlayerSettings.defaultScreenWidth=960;PlayerSettings.defaultScreenHeight=640;
+            PlayerSettings.defaultIsNativeResolution=false;PlayerSettings.defaultScreenWidth=32;PlayerSettings.defaultScreenHeight=32;
             PlayerSettings.useFlipModelSwapchain=false;PlayerSettings.usePlayerLog=false;PlayerSettings.enableFrameTimingStats=true;
             PlayerSettings.colorSpace=ColorSpace.Linear;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
