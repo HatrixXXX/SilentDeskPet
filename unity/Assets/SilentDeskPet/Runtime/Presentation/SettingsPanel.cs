@@ -223,6 +223,8 @@ namespace SilentDeskPet.Presentation
                     ButtonKind.Secondary, Settings.FrameRate == rates[i]) && Settings.FrameRate != rates[i])
                 { Settings.FrameRate = rates[i]; Changed?.Invoke(); }
             }
+            DrawSettingToggle(body, ref y, "settings.fixedPosition", T("settings.fixedPosition"), !Settings.MovementEnabled,
+                value => Settings.MovementEnabled = !value);
             DrawSettingToggle(body, ref y, "settings.launchAtLogin", T("settings.startup"), Settings.LaunchAtLogin,
                 value => Settings.LaunchAtLogin = value);
             languageButton = Row(body, ref y, T("settings.language"), 164);

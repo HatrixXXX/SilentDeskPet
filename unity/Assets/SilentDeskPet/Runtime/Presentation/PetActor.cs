@@ -88,7 +88,15 @@ namespace SilentDeskPet.Presentation
                 attached=false;
                 supportBeforePreview=null;
             }
-            if(!preview && (lostSupport || !Enabled(action)))SelectCompanionAction(!lostSupport);
+            if(!preview)
+            {
+                if(Walking && settings!=null && !settings.MovementEnabled)
+                {
+                    NeedsWalkDestination=false;
+                    SelectCompanionAction(false);
+                }
+                else if(lostSupport || !Enabled(action))SelectCompanionAction(!lostSupport);
+            }
         }
         public void StartCatalogPlayback()
         {
@@ -236,7 +244,7 @@ namespace SilentDeskPet.Presentation
             if(!preview)return;
             preview=false;
             var restore=supportBeforePreview;supportBeforePreview=null;
-            if(attached && restore!=null && Enabled(restore))Play(restore,SupportedMotion(restore));
+            if(attached && !(rhythmActive && HasEnabledDance) && restore!=null && Enabled(restore))Play(restore,SupportedMotion(restore));
             else if(CatalogPlayback)SelectCompanionAction();
             else SetMotion("Idle",-1,true);
         }

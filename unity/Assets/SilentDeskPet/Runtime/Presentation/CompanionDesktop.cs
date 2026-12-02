@@ -26,6 +26,20 @@ namespace SilentDeskPet.Presentation
         static bool FullyInside(DesktopPoint foot,double width,double height,DesktopRect r) =>
             foot.X-width*.5>=r.X-.5 && foot.X+width*.5<=r.X+r.Width+.5 &&
             foot.Y-height>=r.Y-.5 && foot.Y<=r.Y+r.Height+.5;
+        static void WalkRangeX(DisplayInfo owner,float width,float height,out double minX,out double maxX)
+        {
+            double rawMin=owner.WorkArea.X+width*.5;
+            double rawMax=owner.WorkArea.X+owner.WorkArea.Width-width*.5;
+            if(rawMin>=rawMax)
+            {
+                minX=maxX=owner.WorkArea.X+owner.WorkArea.Width*.5;
+                return;
+            }
+            double usable=rawMax-rawMin;
+            double margin=Math.Min(Math.Max(48.0*(owner.Dpi/96.0),height*.55),usable*.35);
+            minX=rawMin+margin;
+            maxX=rawMax-margin;
+        }
         void Park(Pet pet,bool allowSwitchDisplay=false)
         {
             var foot=pet.Navigator.Position;
@@ -53,6 +67,31 @@ namespace SilentDeskPet.Presentation
             actor.CanInterruptWalking=containing!=null;
             if(actor.IsHeld || actor.IsPreviewing)return;
             if(TryStartPendingPreview(pet,containing))return;
+            if(dance && actor.HasEnabledDance)
+            {
+                if(pet.SurfaceId!=null || actor.HoldsSupport)
+                {
+                    pet.SurfaceId=null;
+                    pet.ArrivalMotion=null;
+                    Park(pet);
+                    actor.SetSupport(false);
+                    dirty=true;
+                }
+                if(actor.Walking || pet.Navigator.Moving)
+                {
+                    pet.Navigator.Stop();
+                    Park(pet);
+                    pet.WasWalking=pet.SettlingSeam=false;
+                }
+                return;
+            }
+            if(!Config.MovementEnabled && (actor.Walking || pet.Navigator.Moving))
+            {
+                pet.Navigator.Stop();
+                Park(pet);
+                pet.WasWalking=pet.SettlingSeam=false;
+                return;
+            }
             if(!actor.Walking)
             {
                 if(pet.WasWalking || pet.Navigator.Moving)Park(pet);
@@ -64,12 +103,9 @@ namespace SilentDeskPet.Presentation
             {
                 actor.WalkStarted();
                 int sign=actor.CurrentMotion=="WalkLeft"?-1:1;
-                double minX=owner.WorkArea.X+pet.Width*.5;
-                double maxX=owner.WorkArea.X+owner.WorkArea.Width-pet.Width*.5;
-                if(minX>maxX)minX=maxX=owner.WorkArea.X+owner.WorkArea.Width*.5;
-                double clampedX=Math.Max(minX,Math.Min(maxX,foot.X));
-                double room=sign<0?clampedX-minX:maxX-clampedX;
-                double oppositeRoom=sign<0?maxX-clampedX:clampedX-minX;
+                WalkRangeX(owner,pet.Width,pet.Height,out double safeMinX,out double safeMaxX);
+                double room=sign<0?foot.X-safeMinX:safeMaxX-foot.X;
+                double oppositeRoom=sign<0?safeMaxX-foot.X:foot.X-safeMinX;
                 double minStep=Math.Max(24.0,pet.Height*.35);
                 if(room<minStep)
                 {
@@ -80,8 +116,13 @@ namespace SilentDeskPet.Presentation
                         Park(pet);pet.WasWalking=pet.SettlingSeam=false;actor.WalkFinished();return;
                     }
                 }
-                double reach=Math.Min(room,pet.Height*(.8+random.NextDouble()*1.8));
-                var goal=DesktopPlacement.Park(new DesktopPoint(clampedX+sign*reach,foot.Y),pet.Width,pet.Height,owner.WorkArea);
+                double reach=Math.Min(room,Math.Max(minStep,pet.Height*(.8+random.NextDouble()*1.8)));
+                double targetX=Math.Max(safeMinX,Math.Min(safeMaxX,foot.X+sign*reach));
+                if(Math.Abs(targetX-foot.X)<12.0)
+                {
+                    Park(pet);pet.WasWalking=pet.SettlingSeam=false;actor.WalkFinished();return;
+                }
+                var goal=DesktopPlacement.Park(new DesktopPoint(targetX,foot.Y),pet.Width,pet.Height,owner.WorkArea);
                 pet.Navigator.SetDestination(goal,pet.Width,pet.Height,ownerOnly);
             }
             if(containing==null && pet.PendingPreview==null && actor.HasWalkingInterrupt && !pet.SettlingSeam)
@@ -182,30 +223,33 @@ namespace SilentDeskPet.Presentation
             double threshold=24*(owner?.Dpi??96)/96.0;
             double taskbarThreshold=48*(owner?.Dpi??96)/96.0,best=taskbarThreshold;
             DesktopSurface winner=null;double offset=0;
-            for(int i=0;owner!=null && i<windows.Count;i++)
+            if(!(danceGate.Active && pet.Actor.HasEnabledDance))
             {
-                var surface=windows[i];var b=surface.Bounds;
-                if(surface.OccluderOnly || surface.IsTaskbar && b.Width<=b.Height || !Overlaps(b,owner.Bounds))continue;
-                if(!pet.Actor.CanUseSurface(surface.IsTaskbar))continue;
-                double snap=surface.IsTaskbar?taskbarThreshold:threshold;
-                double edge=SupportEdge(surface,owner);
-                double left=Math.Max(b.X,owner.Bounds.X), right=Math.Min(b.X+b.Width,owner.Bounds.X+owner.Bounds.Width);
-                if(right-left<pet.Width || foot.X<left-snap || foot.X>right+snap ||
-                    edge<owner.Bounds.Y || edge>owner.Bounds.Y+owner.Bounds.Height)continue;
-                double x;
-                if(!DesktopGeometry.VisibleSupport(windows,i,left,right,edge+(edge==b.Y?1:-1),pet.Width,foot.X,out x))
+                for(int i=0;owner!=null && i<windows.Count;i++)
                 {
-                    if(!surface.IsTaskbar || HasFullscreenBlocker(windows,i,owner.Bounds))continue;
-                    x=Math.Max(left+pet.Width/2,Math.Min(right-pet.Width/2,foot.X));
+                    var surface=windows[i];var b=surface.Bounds;
+                    if(surface.OccluderOnly || surface.IsTaskbar && b.Width<=b.Height || !Overlaps(b,owner.Bounds))continue;
+                    if(!pet.Actor.CanUseSurface(surface.IsTaskbar))continue;
+                    double snap=surface.IsTaskbar?taskbarThreshold:threshold;
+                    double edge=SupportEdge(surface,owner);
+                    double left=Math.Max(b.X,owner.Bounds.X), right=Math.Min(b.X+b.Width,owner.Bounds.X+owner.Bounds.Width);
+                    if(right-left<pet.Width || foot.X<left-snap || foot.X>right+snap ||
+                        edge<owner.Bounds.Y || edge>owner.Bounds.Y+owner.Bounds.Height)continue;
+                    double x;
+                    if(!DesktopGeometry.VisibleSupport(windows,i,left,right,edge+(edge==b.Y?1:-1),pet.Width,foot.X,out x))
+                    {
+                        if(!surface.IsTaskbar || HasFullscreenBlocker(windows,i,owner.Bounds))continue;
+                        x=Math.Max(left+pet.Width/2,Math.Min(right-pet.Width/2,foot.X));
+                    }
+                    if(Math.Abs(x-foot.X)>snap+pet.Width/2)continue;
+                    bool bottomTaskbar=surface.IsTaskbar && edge>=owner.Bounds.Y+owner.Bounds.Height*.5;
+                    bool topTaskbar=surface.IsTaskbar && !bottomTaskbar;
+                    double distance=((bottomTaskbar && (foot.Y>=edge || pointer.Y>=edge)) ||
+                        (topTaskbar && (foot.Y<=edge || pointer.Y<=edge)))?0:Math.Min(Math.Abs(foot.Y-edge),Math.Abs(pointer.Y-edge));
+                    if(distance>snap || distance>best)continue;
+                    if(winner!=null && distance>=best)continue;
+                    winner=surface;best=distance;offset=x-b.X;
                 }
-                if(Math.Abs(x-foot.X)>snap+pet.Width/2)continue;
-                bool bottomTaskbar=surface.IsTaskbar && edge>=owner.Bounds.Y+owner.Bounds.Height*.5;
-                bool topTaskbar=surface.IsTaskbar && !bottomTaskbar;
-                double distance=((bottomTaskbar && (foot.Y>=edge || pointer.Y>=edge)) ||
-                    (topTaskbar && (foot.Y<=edge || pointer.Y<=edge)))?0:Math.Min(Math.Abs(foot.Y-edge),Math.Abs(pointer.Y-edge));
-                if(distance>snap || distance>best)continue;
-                if(winner!=null && distance>=best)continue;
-                winner=surface;best=distance;offset=x-b.X;
             }
             if(winner!=null)
             {

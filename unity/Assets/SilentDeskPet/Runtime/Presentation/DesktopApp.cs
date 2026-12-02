@@ -281,26 +281,33 @@ namespace SilentDeskPet.Presentation
                 if (pet.Actor.CatalogPlayback) TickCompanion(pet,dt,suspended,dance);
                 else if (canAct)
                 {
-                    if (pet.Navigator.Moving && (!Config.MovementEnabled || !HasEnabledWalk(pet.WalkMotion))) StopWalking(pet);
-                    bool wasMoving = pet.Navigator.Moving;
-                    bool resting = pet.Actor.CurrentMotion == "Sleep" || pet.Actor.CurrentMotion == "Lie" || pet.Actor.CurrentMotion == "Wake" || pet.Actor.CurrentMotion == "Land" || (pet.SurfaceId != null && !pet.Navigator.Moving);
-                    if (!resting && pet.Navigator.Moving)
+                    if (dance && HasEnabledAction("dance", "Dance"))
                     {
-                        if (pet.Actor.CurrentMotion != pet.WalkMotion) pet.Actor.SetMotion(pet.WalkMotion, -1, true);
-                        pet.Navigator.Tick(dt, 44 * Dpi(pet.Actor.Position) / 96, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
+                        if (pet.SurfaceId != null) { pet.SurfaceId = null; Park(pet); }
+                        if (pet.Navigator.Moving) StopWalking(pet);
+                        if (pet.Actor.CurrentMotion != "Dance") pet.Actor.SetMotion("Dance", -1, true);
                     }
-                    else if (resting) pet.Navigator.Stop();
-                    else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
-                    if (wasMoving && !pet.Navigator.Moving && !resting)
+                    else
                     {
-                        pet.Actor.SetMotion(pet.ArrivalMotion ?? "Idle", pet.ArrivalMotion == null ? -1 : 9, true);
-                        if (pet.ArrivalMotion != null) pet.NextChoice = now + 12;
-                        pet.ArrivalMotion = null;
-                        pet.WalkMotion = null;
+                        if (pet.Navigator.Moving && (!Config.MovementEnabled || !HasEnabledWalk(pet.WalkMotion))) StopWalking(pet);
+                        bool wasMoving = pet.Navigator.Moving;
+                        bool resting = pet.Actor.CurrentMotion == "Sleep" || pet.Actor.CurrentMotion == "Lie" || pet.Actor.CurrentMotion == "Wake" || pet.Actor.CurrentMotion == "Land" || (pet.SurfaceId != null && !pet.Navigator.Moving);
+                        if (!resting && pet.Navigator.Moving)
+                        {
+                            if (pet.Actor.CurrentMotion != pet.WalkMotion) pet.Actor.SetMotion(pet.WalkMotion, -1, true);
+                            pet.Navigator.Tick(dt, 44 * Dpi(pet.Actor.Position) / 96, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
+                        }
+                        else if (resting) pet.Navigator.Stop();
+                        else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
+                        if (wasMoving && !pet.Navigator.Moving && !resting)
+                        {
+                            pet.Actor.SetMotion(pet.ArrivalMotion ?? "Idle", pet.ArrivalMotion == null ? -1 : 9, true);
+                            if (pet.ArrivalMotion != null) pet.NextChoice = now + 12;
+                            pet.ArrivalMotion = null;
+                            pet.WalkMotion = null;
+                        }
                     }
-                    bool followingMusic = pet.Actor.CurrentMotion == "Dance" && features.Timestamp > 0 &&
-                        now >= features.Timestamp && now - features.Timestamp < .6 &&
-                        features.Rms > .0018f && features.BeatConfidence >= .45f;
+                    bool followingMusic = dance;
                     if (!pet.Actor.IsBusy && !pet.Navigator.Moving && !followingMusic && now >= pet.NextChoice) ChooseBehavior(pet, now);
                 }
                 else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, pet == pressed ? Displays : SingleDisplay(OwnerOf(pet)));
@@ -402,7 +409,9 @@ namespace SilentDeskPet.Presentation
                 if (display != null)
                 {
                     var area = display.WorkArea;
-                    var destination = new DesktopPoint(area.X + pet.Width / 2 + random.NextDouble() * Math.Max(0, area.Width - pet.Width),
+                    WalkRangeX(display, pet.Width, pet.Height, out double minX, out double maxX);
+                    double x = minX + random.NextDouble() * Math.Max(0, maxX - minX);
+                    var destination = new DesktopPoint(x,
                         area.Y + pet.Height + random.NextDouble() * Math.Max(0, area.Height - pet.Height));
                     chosen = TryStartWalk(pet, destination);
                 }
@@ -623,7 +632,7 @@ namespace SilentDeskPet.Presentation
         {
             if (pet.Actor.CatalogPlayback)
             {
-                var original = !gestureMoved && grabbedSurface != null ?
+                var original = !gestureMoved && grabbedSurface != null && !(danceGate.Active && pet.Actor.HasEnabledDance) ?
                     host.Surfaces.FirstOrDefault(s => s.Id == grabbedSurface) : null;
                 if (original != null && pet.Actor.CanUseSurface(original.IsTaskbar) && CanRemainAttached(pet, original))
                 {
@@ -750,6 +759,12 @@ namespace SilentDeskPet.Presentation
                 pet.Actor.Configure(Config);
                 if(pet.Actor.CatalogPlayback)
                 {
+                    if(!Config.MovementEnabled && (pet.Actor.Walking || pet.Navigator.Moving))
+                    {
+                        pet.Navigator.Stop();
+                        pet.WasWalking=pet.SettlingSeam=false;
+                        Park(pet);
+                    }
                     if(pet.SurfaceId!=null && !pet.Actor.HoldsSupport)
                     {
                         pet.SurfaceId=null;

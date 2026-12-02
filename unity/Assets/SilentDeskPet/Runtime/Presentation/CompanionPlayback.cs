@@ -63,10 +63,12 @@ namespace SilentDeskPet.Presentation
         readonly List<ActionDefinition> eligible = new List<ActionDefinition>();
         WalkDistances steps;
         Supports contactsByClip;
+        bool WalkAllowed => settings==null || settings.MovementEnabled;
         public bool Walking => !preview && (CurrentMotion=="WalkLeft" || CurrentMotion=="WalkRight");
-        public bool HasWalkingInterrupt => !Enabled(action) || rhythmActive;
+        public bool HasWalkingInterrupt => !Enabled(action) || !WalkAllowed || rhythmActive;
         public bool FaceWalkingDirection(bool left)
         {
+            if(!WalkAllowed)return false;
             var next=ActionCatalog.Find(left?"action.026":"action.027");
             if(!Enabled(next))return false;
             if(next!=action)Play(next,left?"WalkLeft":"WalkRight");
@@ -75,11 +77,21 @@ namespace SilentDeskPet.Presentation
         public bool CanInterruptWalking { set { canInterruptWalk=value; } }
         public bool RhythmActive { set { rhythmActive=value; } }
         public bool HoldsSupport => attached;
+        public bool HasEnabledDance
+        {
+            get
+            {
+                foreach(var entry in ActionCatalog.All)
+                    if(entry.Trigger=="dance" && Enabled(entry))return true;
+                return false;
+            }
+        }
         public bool NeedsWalkDestination { get; private set; }
         public void WalkStarted() { NeedsWalkDestination=false; }
         public void WalkFinished() { if(Walking) SelectCompanionAction(false); }
         public void SetSupport(bool value,bool isTaskbar=false)
         {
+            if(value && rhythmActive && HasEnabledDance)value=false;
             bool alreadyMatches=value==attached && (!value || taskbar==isTaskbar);
             bool stuckSitting=!value && CatalogPlayback && !held && action!=null && Posture(action)=="sit";
             if(alreadyMatches && !stuckSitting)return;
@@ -105,8 +117,11 @@ namespace SilentDeskPet.Presentation
             foreach(var entry in ActionCatalog.All) if(Enabled(entry) && predicate(entry)) eligible.Add(entry);
             return eligible.Count>0 ? eligible[random.Next(eligible.Count)] : null;
         }
+        ActionDefinition PickDance() =>
+            PickEligible(a=>a.Trigger=="dance" && a!=action) ?? PickEligible(a=>a.Trigger=="dance");
         void FinishIntroduction()
         {
+            if(rhythmActive && HasEnabledDance){SelectCompanionAction(false);return;}
             // Finish the greeting where it landed before resuming wandering or lateral gestures.
             var idle=PickEligible(a=>a.Trigger=="idle");
             if(idle==null){StandStill();introLandingUntil=localTime+1;return;}
@@ -123,6 +138,15 @@ namespace SilentDeskPet.Presentation
                 pick=Enabled(ActionCatalog.Find("action.021")) ? ActionCatalog.Find("action.021") : null;
                 semantic="Drag";
             }
+            else if(rhythmActive && HasEnabledDance)
+            {
+                if(attached)
+                {
+                    attached=false;
+                    supportBeforePreview=null;
+                }
+                pick=PickDance();semantic="Dance";
+            }
             else if(attached)
             {
                 pick=PickEligible(a=>IsSupportAction(a,taskbar));
@@ -134,15 +158,11 @@ namespace SilentDeskPet.Presentation
                     allowWalk=false;
                 }
             }
-            else if(rhythmActive)
-            {
-                pick=PickEligible(a=>a.Trigger=="dance");
-                if(pick!=null)semantic="Dance";
-            }
             if(pick==null && !held)
             {
-                pick=PickEligible(a=>a.Trigger=="idle" || a.Trigger=="edge" || allowWalk && a.Trigger=="walk");
-                if(pick==null && !allowWalk)pick=PickEligible(a=>a.Trigger=="walk");
+                bool canWalk=allowWalk && WalkAllowed;
+                pick=PickEligible(a=>a.Trigger=="idle" || a.Trigger=="edge" || canWalk && a.Trigger=="walk");
+                if(pick==null && !allowWalk && WalkAllowed)pick=PickEligible(a=>a.Trigger=="walk");
                 if(pick?.Trigger=="walk") semantic=pick.SourceId==26?"WalkLeft":"WalkRight";
             }
             if(Walking && !canInterruptWalk && !held && !preview && !attached)return;
@@ -152,7 +172,34 @@ namespace SilentDeskPet.Presentation
         }
         void UpdateCompanionPriority()
         {
-            if(held || attached || CurrentMotion=="Intro" || CurrentMotion=="Reaction" || Walking && !canInterruptWalk)return;
+            if(held)return;
+            if(rhythmActive && HasEnabledDance)
+            {
+                introLandingUntil=0;
+                if(attached)
+                {
+                    attached=false;
+                    supportBeforePreview=null;
+                }
+                if(CurrentMotion!="Dance" || action==null || !Enabled(action))
+                {
+                    var dance=PickDance();
+                    if(dance!=null)
+                    {
+                        NeedsWalkDestination=false;
+                        Play(dance,"Dance");
+                        return;
+                    }
+                }
+                return;
+            }
+            if(Walking && !WalkAllowed)
+            {
+                NeedsWalkDestination=false;
+                SelectCompanionAction(false);
+                return;
+            }
+            if(attached || CurrentMotion=="Intro" || CurrentMotion=="Reaction" || Walking && !canInterruptWalk)return;
             if(introLandingUntil>0)
             {
                 if(localTime<introLandingUntil)return;
@@ -160,11 +207,6 @@ namespace SilentDeskPet.Presentation
                 SelectCompanionAction();return;
             }
             if(action!=null && !Enabled(action)){SelectCompanionAction();return;}
-            if(rhythmActive && CurrentMotion!="Dance")
-            {
-                var dance=PickEligible(a=>a.Trigger=="dance");
-                if(dance!=null){Play(dance,"Dance");return;}
-            }
             if(CurrentMotion=="Dance")
             {
                 if(!rhythmActive)SelectCompanionAction();
@@ -173,7 +215,7 @@ namespace SilentDeskPet.Presentation
         }
         public bool TriggerExternalReaction(string kind,string detail=null)
         {
-            if(!CatalogPlayback || held || preview || IsRetiring || string.IsNullOrWhiteSpace(kind))return false;
+            if(!CatalogPlayback || held || preview || IsRetiring || (rhythmActive && HasEnabledDance) || string.IsNullOrWhiteSpace(kind))return false;
             kind=kind.Trim().ToLowerInvariant();
             detail=(detail??"").Trim().ToLowerInvariant();
             if(attached)
