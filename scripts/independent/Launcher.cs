@@ -73,6 +73,7 @@ namespace SilentDeskPet.Independent
         [STAThread]
         private static int Main(string[] args)
         {
+            bool launchedBySts2 = Array.IndexOf(args, "--launched-by-sts2") >= 0;
             if (TryRelaunchWithoutCompatLayer(args)) return 0;
             EnablePerMonitorV2Awareness();
             Application.EnableVisualStyles();
@@ -86,9 +87,18 @@ namespace SilentDeskPet.Independent
                     bool acquired;
                     try { acquired = mutex.WaitOne(0); }
                     catch (AbandonedMutexException) { acquired = true; }
-                    if (!acquired) { MessageBox.Show(Localization.Get("launcher.running"), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Information); return 0; }
+                    if (!acquired)
+                    {
+                        if (!launchedBySts2) MessageBox.Show(Localization.Get("launcher.running"), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return 0;
+                    }
                     try
                     {
+                        if (IsPlayerSessionRunning())
+                        {
+                            if (!launchedBySts2) MessageBox.Show(Localization.Get("launcher.running"), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return 0;
+                        }
                         string program = PortableLayout.Player(root);
                         WriteInstallPointer(root);
                         string data = Path.Combine(root, "UserData");
@@ -96,7 +106,6 @@ namespace SilentDeskPet.Independent
                         string log = Path.Combine(data, "Logs", "Player.log");
                         Directory.CreateDirectory(temp); Directory.CreateDirectory(Path.GetDirectoryName(log));
                         bool openSettings = Array.IndexOf(args, "--open-settings") >= 0;
-                        bool launchedBySts2 = Array.IndexOf(args, "--launched-by-sts2") >= 0;
                         var start = new ProcessStartInfo(program)
                         {
                             WorkingDirectory = Path.GetDirectoryName(program),
@@ -111,13 +120,20 @@ namespace SilentDeskPet.Independent
                             (launchedBySts2 ? " --launched-by-sts2" : "");
                         start.EnvironmentVariables["TEMP"] = temp; start.EnvironmentVariables["TMP"] = temp;
                         IntPtr holder = CreateHiddenStartupHolder();
+                        IntPtr job = IntPtr.Zero;
                         try
                         {
+                            job = CreateKillOnCloseJob();
                             if (holder != IntPtr.Zero)
                                 start.Arguments = "-parentHWND " + holder.ToInt64().ToString(CultureInfo.InvariantCulture) + " " + start.Arguments;
                             using (var process = Process.Start(start))
                             {
                                 if (process == null) throw new InvalidOperationException(Localization.Get("launcher.failed"));
+                                if (job != IntPtr.Zero && !AssignProcessToJobObject(job, process.Handle))
+                                {
+                                    CloseHandle(job);
+                                    job = IntPtr.Zero;
+                                }
                                 Environment.SetEnvironmentVariable("SDP_CAPTURE_SETTINGS", null);
                                 WaitForProcessWithMessagePump(process, holder);
                                 if (process.ExitCode != 0)
@@ -128,7 +144,11 @@ namespace SilentDeskPet.Independent
                                 return process.ExitCode;
                             }
                         }
-                        finally { if (holder != IntPtr.Zero) DestroyWindow(holder); }
+                        finally
+                        {
+                            if (holder != IntPtr.Zero) DestroyWindow(holder);
+                            if (job != IntPtr.Zero) CloseHandle(job);
+                        }
                     }
                     finally { mutex.ReleaseMutex(); }
                 }
@@ -137,6 +157,32 @@ namespace SilentDeskPet.Independent
             { MessageBox.Show(Localization.Get("launcher.readOnly"), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
             catch (Exception error)
             { MessageBox.Show(Localization.Format("error.start", error.Message), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
+        }
+
+        private static bool IsPlayerSessionRunning()
+        {
+            Mutex existing;
+            if (!Mutex.TryOpenExisting("Local\\SilentDeskPet.UserSession", out existing))
+                return false;
+            using (existing)
+            {
+                return true;
+            }
+        }
+
+        private static IntPtr CreateKillOnCloseJob()
+        {
+            IntPtr job = CreateJobObjectW(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) return IntPtr.Zero;
+            var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+            info.BasicLimitInformation.LimitFlags = 0x00002000u /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE */;
+            if (!SetInformationJobObject(job, 9 /* JobObjectExtendedLimitInformation */, ref info,
+                (uint)Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION))))
+            {
+                CloseHandle(job);
+                return IntPtr.Zero;
+            }
+            return job;
         }
 
         private static bool TryRelaunchWithoutCompatLayer(string[] args)
@@ -237,6 +283,42 @@ namespace SilentDeskPet.Independent
         }
 
         [StructLayout(LayoutKind.Sequential)]
+        private struct JOBOBJECT_BASIC_LIMIT_INFORMATION
+        {
+            public long PerProcessUserTimeLimit;
+            public long PerJobUserTimeLimit;
+            public uint LimitFlags;
+            public UIntPtr MinimumWorkingSetSize;
+            public UIntPtr MaximumWorkingSetSize;
+            public uint ActiveProcessLimit;
+            public UIntPtr Affinity;
+            public uint PriorityClass;
+            public uint SchedulingClass;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct IO_COUNTERS
+        {
+            public ulong ReadOperationCount;
+            public ulong WriteOperationCount;
+            public ulong OtherOperationCount;
+            public ulong ReadTransferCount;
+            public ulong WriteTransferCount;
+            public ulong OtherTransferCount;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        {
+            public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation;
+            public IO_COUNTERS IoInfo;
+            public UIntPtr ProcessMemoryLimit;
+            public UIntPtr JobMemoryLimit;
+            public UIntPtr PeakProcessMemoryUsed;
+            public UIntPtr PeakJobMemoryUsed;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
         private struct POINT
         {
             public int x, y;
@@ -253,6 +335,19 @@ namespace SilentDeskPet.Independent
             public POINT pt;
             public uint lPrivate;
         }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+        private static extern IntPtr CreateJobObjectW(IntPtr attributes, string name);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetInformationJobObject(IntPtr job, int informationClass,
+            ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION information, uint informationLength);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CloseHandle(IntPtr handle);
 
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
