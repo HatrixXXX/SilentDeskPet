@@ -1,5 +1,6 @@
 Silent Desk Pet Companion 1.0.0
 Slay the Spire 2 (Steam AppID 2868840), Windows, Godot 4 / .NET 9
+Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3849509182
 
 使用方法
 1. 订阅模组，并在游戏中启用。模组本身不包含桌宠程序。

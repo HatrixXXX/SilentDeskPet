@@ -23,7 +23,7 @@ Silent 是一只运行在 Windows 10/11 64 位系统上的 3D 桌宠，使用 Un
 | [docs/](docs/) | 使用说明和构建指南 |
 | [licenses/](licenses/) | 上游许可和第三方组件许可 |
 
-`sts2-mod/SilentDeskPetCompanion/` 是独立采用 MIT 许可的原创联动模组，不含 MateEngine 源码或资产，通过本地管道让桌宠响应游戏事件。
+`sts2-mod/SilentDeskPetCompanion/` 是独立采用 MIT 许可的原创联动模组，不含 MateEngine 源码或资产，通过本地管道让桌宠响应游戏事件。可在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849509182) 订阅。
 
 ## 从源码构建
 
