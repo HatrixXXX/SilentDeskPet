@@ -1,0 +1,12 @@
+{
+  "id": "SilentDeskPetCompanion",
+  "name": "Silent Desk Pet Companion",
+  "author": "HatrixXXX",
+  "description": "Links Slay the Spire 2 with the open-source SilentDeskPet desktop companion: auto-launches/closes the pet with the game and triggers reactions on Silent runs, boss fights, victories, and taking damage. Does not affect gameplay.",
+  "version": "1.0.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "min_game_version": "0.107.1",
+  "affects_gameplay": false
+}

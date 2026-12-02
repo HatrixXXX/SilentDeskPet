@@ -19,8 +19,11 @@ Silent 是一只运行在 Windows 10/11 64 位系统上的 3D 桌宠，使用 Un
 | [models/](models/) | Blender 模型、动作工程及导出的 VRM |
 | [model-tools/](model-tools/) | Blender 建模和动作维护工具 |
 | [scripts/](scripts/) | 构建、打包和资产处理脚本 |
+| [sts2-mod/](sts2-mod/) | Slay the Spire 2 桌宠联动模组源码与构建脚本 |
 | [docs/](docs/) | 使用说明和构建指南 |
 | [licenses/](licenses/) | 上游许可和第三方组件许可 |
+
+`sts2-mod/SilentDeskPetCompanion/` 是独立采用 MIT 许可的原创联动模组，不含 MateEngine 源码或资产，通过本地管道让桌宠响应游戏事件。
 
 ## 从源码构建
 
