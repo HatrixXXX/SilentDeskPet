@@ -12,22 +12,30 @@ namespace SilentDeskPet.Presentation
     public sealed partial class DesktopApp
     {
         readonly DanceGate danceGate=new DanceGate();
+        readonly DisplayInfo[] singleDisplay=new DisplayInfo[1];
         int audioSession=-1;
 
+        IReadOnlyList<DisplayInfo> SingleDisplay(DisplayInfo owner)
+        {
+            if(owner==null)return Displays;
+            singleDisplay[0]=owner;
+            return singleDisplay;
+        }
         DisplayInfo OwnerOf(Pet pet) => Displays.FirstOrDefault(d=>d.Id==pet.HomeDisplay) ??
             DesktopPlacement.Owner(pet.Navigator.Position,pet.Width,pet.Height,Displays,pet.HomeDisplay);
         static bool FullyInside(DesktopPoint foot,double width,double height,DesktopRect r) =>
             foot.X-width*.5>=r.X-.5 && foot.X+width*.5<=r.X+r.Width+.5 &&
             foot.Y-height>=r.Y-.5 && foot.Y<=r.Y+r.Height+.5;
-        void Park(Pet pet)
+        void Park(Pet pet,bool allowSwitchDisplay=false)
         {
             var foot=pet.Navigator.Position;
-            var owner=DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay);
+            var owner=allowSwitchDisplay ? DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay) : OwnerOf(pet);
             if(owner==null)return;
             pet.HomeDisplay=owner.Id;
-            float h=Config.SizeDip*owner.Dpi/96;
-            var point=DesktopPlacement.Park(foot,h*pet.WidthRatio,h,owner.WorkArea);
-            pet.Navigator.Place(point,h*pet.WidthRatio,h,Displays);
+            float h=Mathf.RoundToInt(Config.SizeDip*(owner.Dpi/96f));
+            float w=h*pet.WidthRatio;
+            var point=DesktopPlacement.Park(foot,w,h,owner.WorkArea);
+            pet.Navigator.Place(point,w,h,SingleDisplay(owner));
             pet.Actor.Position=pet.Navigator.Position;
             pet.Actor.CanInterruptWalking=true;
         }
@@ -36,9 +44,12 @@ namespace SilentDeskPet.Presentation
             var actor=pet.Actor;
             actor.RhythmActive=dance;
             if(suspended)return;
+            var owner=OwnerOf(pet);
+            if(owner==null)return;
+            pet.HomeDisplay=owner.Id;
+            var ownerOnly=SingleDisplay(owner);
             var foot=pet.Navigator.Position;
-            var containing=Displays.FirstOrDefault(d=>FullyInside(foot,pet.Width,pet.Height,d.Bounds));
-            if(containing!=null)pet.HomeDisplay=containing.Id;
+            var containing=FullyInside(foot,pet.Width,pet.Height,owner.Bounds)?owner:null;
             actor.CanInterruptWalking=containing!=null;
             if(actor.IsHeld || actor.IsPreviewing)return;
             if(TryStartPendingPreview(pet,containing))return;
@@ -52,39 +63,44 @@ namespace SilentDeskPet.Presentation
             if(actor.NeedsWalkDestination)
             {
                 actor.WalkStarted();
-                var owner=OwnerOf(pet);
                 int sign=actor.CurrentMotion=="WalkLeft"?-1:1;
-                double reach=pet.Height*(.8+random.NextDouble()*1.8);
-                var goal=new DesktopPoint(foot.X+sign*reach,foot.Y);
-                // Only walking can intentionally visit a second screen. Select the
-                // end point in that screen's safe interior, allowing the route to span both.
-                var next=DesktopPlacement.Owner(goal,pet.Width,pet.Height,Displays,owner?.Id);
-                if(next!=null)
+                double minX=owner.WorkArea.X+pet.Width*.5;
+                double maxX=owner.WorkArea.X+owner.WorkArea.Width-pet.Width*.5;
+                if(minX>maxX)minX=maxX=owner.WorkArea.X+owner.WorkArea.Width*.5;
+                double clampedX=Math.Max(minX,Math.Min(maxX,foot.X));
+                double room=sign<0?clampedX-minX:maxX-clampedX;
+                double oppositeRoom=sign<0?maxX-clampedX:clampedX-minX;
+                double minStep=Math.Max(24.0,pet.Height*.35);
+                if(room<minStep)
                 {
-                    float h=Config.SizeDip*next.Dpi/96;
-                    goal=DesktopPlacement.Park(goal,h*pet.WidthRatio,h,next.WorkArea);
+                    if(oppositeRoom>=minStep && actor.FaceWalkingDirection(sign>0))
+                    { sign=-sign;room=oppositeRoom; }
+                    else
+                    {
+                        Park(pet);pet.WasWalking=pet.SettlingSeam=false;actor.WalkFinished();return;
+                    }
                 }
-                pet.Navigator.SetDestination(goal,pet.Width,pet.Height,Displays);
+                double reach=Math.Min(room,pet.Height*(.8+random.NextDouble()*1.8));
+                var goal=DesktopPlacement.Park(new DesktopPoint(clampedX+sign*reach,foot.Y),pet.Width,pet.Height,owner.WorkArea);
+                pet.Navigator.SetDestination(goal,pet.Width,pet.Height,ownerOnly);
             }
             if(containing==null && pet.PendingPreview==null && actor.HasWalkingInterrupt && !pet.SettlingSeam)
             {
-                // Finish on the closest side of the seam before accepting an ordinary interruption.
-                var nearest=DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay);
-                float h=Config.SizeDip*nearest.Dpi/96;
-                var stop=DesktopPlacement.Park(foot,h*pet.WidthRatio,h,nearest.WorkArea);
+                // Return to the owning screen before accepting an ordinary interruption.
+                var stop=DesktopPlacement.Park(foot,pet.Width,pet.Height,owner.WorkArea);
                 actor.FaceWalkingDirection(stop.X<foot.X);
-                pet.Navigator.SetDestination(stop,pet.Width,pet.Height,Displays);
+                pet.Navigator.SetDestination(stop,pet.Width,pet.Height,ownerOnly);
                 pet.SettlingSeam=true;
             }
             if(actor.TransitionId!=null)return;
             if(pet.Navigator.Moving)
             {
                 var distance=actor.WalkPixels(dt,pet.Height);
-                pet.Navigator.Tick(dt,dt>0?distance/dt:0,pet.Width,pet.Height,Displays);
+                pet.Navigator.Tick(dt,dt>0?distance/dt:0,pet.Width,pet.Height,ownerOnly);
             }
             if(pet.PendingPreview!=null)
             {
-                var arrived=Displays.FirstOrDefault(d=>FullyInside(pet.Navigator.Position,pet.Width,pet.Height,d.Bounds));
+                var arrived=FullyInside(pet.Navigator.Position,pet.Width,pet.Height,owner.Bounds)?owner:null;
                 if(TryStartPendingPreview(pet,arrived))return;
             }
             if(!pet.Navigator.Moving){Park(pet);pet.WasWalking=pet.SettlingSeam=false;actor.WalkFinished();}
@@ -154,7 +170,14 @@ namespace SilentDeskPet.Presentation
         {
             host.RefreshSurfaces();
             var foot=pet.Navigator.Position;
-            var owner=DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay);
+            var owner=DesktopGeometry.FindDisplay(pointer,Displays) ??
+                DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay);
+            if(owner!=null)
+            {
+                pet.HomeDisplay=owner.Id;
+                float h=Mathf.RoundToInt(Config.SizeDip*(owner.Dpi/96f));
+                pet.Height=h;
+            }
             var windows=host.Surfaces;
             double threshold=24*(owner?.Dpi??96)/96.0;
             double taskbarThreshold=48*(owner?.Dpi??96)/96.0,best=taskbarThreshold;
@@ -189,7 +212,7 @@ namespace SilentDeskPet.Presentation
                 pet.HomeDisplay=owner.Id;pet.SurfaceId=winner.Id;pet.SurfaceOffsetX=offset;
                 pet.Actor.SetSupport(true,winner.IsTaskbar);
             }
-            else Park(pet);
+            else Park(pet,allowSwitchDisplay:false);
             pet.Actor.SetHeld(false);
         }
         void ApplyBodyTravel(Pet pet)
@@ -204,7 +227,7 @@ namespace SilentDeskPet.Presentation
             double dy=isIntro?0:delta.z*pixels*.45;
             var next=DesktopPlacement.Park(new DesktopPoint(foot.X+dx,foot.Y+dy),
                 pet.Width,pet.Height,owner.WorkArea);
-            pet.Navigator.Place(next,pet.Width,pet.Height,Displays);
+            pet.Navigator.Place(next,pet.Width,pet.Height,SingleDisplay(owner));
             pet.Actor.Position=pet.Navigator.Position;
             SetActorPosition(pet);
             dirty=true;

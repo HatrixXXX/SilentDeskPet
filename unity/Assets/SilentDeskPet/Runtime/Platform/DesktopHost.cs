@@ -35,6 +35,8 @@ namespace SilentDeskPet.Platform
         private Win32.NotifyIcon tray;
         private IntPtr trayIcon;
         private bool ownsTrayIcon;
+        private bool pendingLeftPress, pendingRightPress;
+        private DesktopPoint pendingLeftPoint, pendingRightPoint;
 
         public IReadOnlyList<DisplayInfo> Displays => displays;
         public IReadOnlyList<DesktopSurface> Surfaces => surfaces;
@@ -110,6 +112,43 @@ namespace SilentDeskPet.Platform
             if (menuRequested) { menuRequested = false; ShowTrayMenu(); }
             int available = pending.Count;
             while (available-- > 0 && !disposed && pending.Count > 0) pending.Dequeue()();
+        }
+
+        public bool ConsumePointerPress(int button, out DesktopPoint point)
+        {
+            CheckThread();
+            if (button == 0 && pendingLeftPress)
+            {
+                pendingLeftPress = false; point = pendingLeftPoint; return true;
+            }
+            if (button == 1 && pendingRightPress)
+            {
+                pendingRightPress = false; point = pendingRightPoint; return true;
+            }
+            point = default(DesktopPoint); return false;
+        }
+
+        public string GetDisplayDiagnostics()
+        {
+            CheckThread();
+            int awareness = -1;
+            try { if (Win32.GetProcessDpiAwareness(IntPtr.Zero, out awareness) != 0) awareness = -1; }
+            catch (DllNotFoundException) { awareness = -1; }
+            catch (EntryPointNotFoundException) { awareness = -1; }
+            Win32.Rect wr;
+            using (new PhysicalCoordinates(true)) Win32.GetWindowRect(window, out wr);
+            var result = new StringBuilder(string.Format(CultureInfo.InvariantCulture,
+                "dpiAwareness={0} virtual=({1},{2} {3}x{4}) win=({5},{6}..{7},{8} {9}x{10}) displays=[",
+                awareness, VirtualBounds.X, VirtualBounds.Y, VirtualBounds.Width, VirtualBounds.Height,
+                wr.Left, wr.Top, wr.Right, wr.Bottom, wr.Right - wr.Left, wr.Bottom - wr.Top));
+            for (int i = 0; i < displays.Count; i++)
+            {
+                if (i > 0) result.Append(',');
+                var display = displays[i];
+                result.AppendFormat(CultureInfo.InvariantCulture, "{0}:{1}x{2}@{3}",
+                    display.Id, display.Bounds.Width, display.Bounds.Height, display.Dpi);
+            }
+            return result.Append(']').ToString();
         }
 
         public void MoveResizeToVirtualDesktop()
@@ -594,6 +633,20 @@ namespace SilentDeskPet.Platform
                         return IntPtr.Zero;
                     }
                     if (message == Win32.WmInput) host.ReadInput(lParam);
+                    else if ((message == Win32.WmLButtonDown || message == Win32.WmRButtonDown) && !host.IsSuspended)
+                    {
+                        using (new PhysicalCoordinates(true))
+                        {
+                            if (Win32.GetCursorPos(out var pt))
+                            {
+                                var point = new DesktopPoint(pt.X, pt.Y);
+                                if (message == Win32.WmLButtonDown)
+                                { host.pendingLeftPress = true; host.pendingLeftPoint = point; }
+                                else
+                                { host.pendingRightPress = true; host.pendingRightPoint = point; }
+                            }
+                        }
+                    }
                     else if (message == Win32.WmDisplayChange || message == Win32.WmDpiChanged || message == Win32.WmSettingChange)
                         host.displayDirty = true;
                     else if (message == Win32.WmWtsSessionChange)

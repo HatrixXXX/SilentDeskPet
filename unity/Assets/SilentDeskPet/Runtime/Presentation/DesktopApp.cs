@@ -186,6 +186,7 @@ namespace SilentDeskPet.Presentation
             try
             {
                 view.orthographicSize = Screen.height / 200f;
+                Debug.Log("[Display] " + host.GetDisplayDiagnostics() + " screen=" + Screen.width + "x" + Screen.height);
                 ApplySettings();
                 {
                     audio = new SystemAudioService(); audio.Configure(Config.AudioSensitivity); audio.Enabled = true; audio.Start();
@@ -286,10 +287,10 @@ namespace SilentDeskPet.Presentation
                     if (!resting && pet.Navigator.Moving)
                     {
                         if (pet.Actor.CurrentMotion != pet.WalkMotion) pet.Actor.SetMotion(pet.WalkMotion, -1, true);
-                        pet.Navigator.Tick(dt, 44 * Dpi(pet.Actor.Position) / 96, pet.Width, pet.Height, Displays);
+                        pet.Navigator.Tick(dt, 44 * Dpi(pet.Actor.Position) / 96, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
                     }
                     else if (resting) pet.Navigator.Stop();
-                    else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, Displays);
+                    else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, SingleDisplay(OwnerOf(pet)));
                     if (wasMoving && !pet.Navigator.Moving && !resting)
                     {
                         pet.Actor.SetMotion(pet.ArrivalMotion ?? "Idle", pet.ArrivalMotion == null ? -1 : 9, true);
@@ -302,7 +303,7 @@ namespace SilentDeskPet.Presentation
                         features.Rms > .0018f && features.BeatConfidence >= .45f;
                     if (!pet.Actor.IsBusy && !pet.Navigator.Moving && !followingMusic && now >= pet.NextChoice) ChooseBehavior(pet, now);
                 }
-                else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, Displays);
+                else pet.Navigator.Tick(0, 0, pet.Width, pet.Height, pet == pressed ? Displays : SingleDisplay(OwnerOf(pet)));
                 pet.Actor.Position = pet.Navigator.Position;
                 SetActorPosition(pet);
                 Vector3 lookTarget = cursorWorld;
@@ -341,7 +342,7 @@ namespace SilentDeskPet.Presentation
             if (humanoid != null && humanoid.isHuman) pet.Hips = humanoid.GetBoneTransform(HumanBodyBones.Hips);
             pet.Navigator.Place(point, pet.Width, pet.Height, Displays);
             actor.Position = pet.Navigator.Position; SetActorPosition(pet);
-            Park(pet); actor.Position=pet.Navigator.Position; actor.StartCatalogPlayback();
+            Park(pet,true); actor.Position=pet.Navigator.Position; actor.StartCatalogPlayback();
             pet.NextChoice = Now + actor.NativeDuration + 2;
         }
         private void ApplyCommand(CloneCommand command)
@@ -362,7 +363,8 @@ namespace SilentDeskPet.Presentation
         }
         private void SetSize(Pet pet)
         {
-            float height = Mathf.RoundToInt(Config.SizeDip * (Dpi(pet.Actor.Position) / 96f));
+            float dpi = pet.Actor.IsHeld ? Dpi(pet.Actor.Position) : (OwnerOf(pet)?.Dpi ?? Dpi(pet.Actor.Position));
+            float height = Mathf.RoundToInt(Config.SizeDip * (dpi / 96f));
             float worldHeight = height * Screen.height / (float)Virtual.Height / 100;
             if (Math.Abs(pet.Height - height) > .1f || Math.Abs(pet.WorldHeight - worldHeight) > .0001f)
             {
@@ -396,17 +398,21 @@ namespace SilentDeskPet.Presentation
             bool chosen = false;
             if (choice < 3 && canTravel)
             {
-                var display = Displays[random.Next(Displays.Count)]; var area = display.WorkArea;
-                var destination = new DesktopPoint(area.X + pet.Width / 2 + random.NextDouble() * Math.Max(0, area.Width - pet.Width),
-                    area.Y + pet.Height + random.NextDouble() * Math.Max(0, area.Height - pet.Height));
-                chosen = TryStartWalk(pet, destination);
+                var display = OwnerOf(pet) ?? DesktopGeometry.NearestDisplay(pet.Actor.Position, Displays);
+                if (display != null)
+                {
+                    var area = display.WorkArea;
+                    var destination = new DesktopPoint(area.X + pet.Width / 2 + random.NextDouble() * Math.Max(0, area.Width - pet.Width),
+                        area.Y + pet.Height + random.NextDouble() * Math.Max(0, area.Height - pet.Height));
+                    chosen = TryStartWalk(pet, destination);
+                }
             }
             else if (choice < 5 && canTravel) chosen = TryChooseSurface(pet);
             else if (choice == 5 && clones.IsIdleMode) { pet.Actor.SetMotion("Dance", -1, true); chosen = true; }
             else if (choice == 6 && clones.IsIdleMode) { pet.Actor.React("sleep"); chosen = true; }
             else if (choice == 7 && canTravel)
             {
-                var display = DesktopGeometry.NearestDisplay(pet.Actor.Position, Displays);
+                var display = OwnerOf(pet) ?? DesktopGeometry.NearestDisplay(pet.Actor.Position, Displays);
                 if (display != null)
                 {
                     bool left = pet.Actor.Position.X < display.WorkArea.X + display.WorkArea.Width / 2;
@@ -429,9 +435,12 @@ namespace SilentDeskPet.Presentation
         }
         private bool TryStartWalk(Pet pet, DesktopPoint destination, string arrival = null)
         {
+            var owner = OwnerOf(pet);
+            if (owner == null) return false;
             string motion = destination.X < pet.Actor.Position.X ? "WalkLeft" : "WalkRight";
             if (!Config.MovementEnabled || !HasEnabledWalk(motion)) return false;
-            pet.Navigator.SetDestination(destination, pet.Width, pet.Height, Displays);
+            pet.Navigator.SetDestination(DesktopPlacement.Park(destination, pet.Width, pet.Height, owner.WorkArea),
+                pet.Width, pet.Height, SingleDisplay(owner));
             if (!pet.Navigator.Moving) return false;
             pet.SurfaceId = null; pet.WalkMotion = motion; pet.ArrivalMotion = arrival;
             pet.Actor.SetMotion(motion, -1, true);
@@ -445,12 +454,18 @@ namespace SilentDeskPet.Presentation
         }
         private bool TryChooseSurface(Pet pet)
         {
+            var owner = OwnerOf(pet);
+            if (owner == null) return false;
             var surfaces = host.Surfaces.Where(s => !s.OccluderOnly && HasEnabledAction("sit", "WindowSit") && s.Bounds.Width >= pet.Width * 1.1 &&
-                s.Bounds.Y >= (DesktopGeometry.NearestDisplay(pet.Actor.Position, Displays)?.Bounds.Y ?? 0) + pet.Height * .65 &&
+                Overlaps(s.Bounds, owner.Bounds) &&
+                Math.Min(owner.WorkArea.X + owner.WorkArea.Width, s.Bounds.X + s.Bounds.Width) - Math.Max(owner.WorkArea.X, s.Bounds.X) >= pet.Width &&
+                s.Bounds.Y >= owner.Bounds.Y + pet.Height * .65 &&
                 s.Bounds.Width > s.Bounds.Height / 2).ToArray();
             if (surfaces.Length == 0) return false;
             var surface = surfaces[random.Next(surfaces.Length)];
-            double x = surface.Bounds.X + pet.Width / 2 + random.NextDouble() * Math.Max(0, surface.Bounds.Width - pet.Width);
+            double left = Math.Max(owner.WorkArea.X, surface.Bounds.X);
+            double right = Math.Min(owner.WorkArea.X + owner.WorkArea.Width, surface.Bounds.X + surface.Bounds.Width);
+            double x = left + pet.Width / 2 + random.NextDouble() * Math.Max(0, right - left - pet.Width);
             if (!TryStartWalk(pet, new DesktopPoint(x, surface.Bounds.Y), "WindowSit")) return false;
             pet.SurfaceId = surface.Id; pet.SurfaceOffsetX = x - surface.Bounds.X;
             return true;
@@ -488,9 +503,14 @@ namespace SilentDeskPet.Presentation
 
         private void HandlePointer(double now, DesktopPoint point, bool left, bool right)
         {
+            var queuedLeftPoint = default(DesktopPoint);
+            var queuedRightPoint = default(DesktopPoint);
+            bool queuedLeft = host != null && host.ConsumePointerPress(0, out queuedLeftPoint);
+            bool queuedRight = host != null && host.ConsumePointerPress(1, out queuedRightPoint);
             var gui = PointToGui(point);
             if (settings.IsOpen || dismissPress)
             {
+                queuedLeft = queuedRight = false;
                 bool inside = settings.HitTest(gui);
                 bool down = left && !previousLeft || right && !previousRight;
                 if (down && inside) panelPress = true;
@@ -508,12 +528,18 @@ namespace SilentDeskPet.Presentation
                 if (settings.IsOpen || dismissPress) return;
             }
             Pet hit = HitPet(gui);
+            if (queuedLeft && !left && !previousLeft && pressed == null)
+            {
+                var quickHit = HitPet(PointToGui(queuedLeftPoint));
+                if (quickHit != null) quickHit.Actor.React("click");
+            }
             if (hovered != hit)
             {
                 hovered?.Actor.SetHovered(false); hovered = hit; hovered?.Actor.SetHovered(true);
             }
             if (left && !previousLeft)
             {
+                if (hit == null && queuedLeft) hit = HitPet(PointToGui(queuedLeftPoint));
                 if (hit != null)
                 {
                     pressed = hit; pressAt = now; pressPoint = point;
@@ -578,7 +604,11 @@ namespace SilentDeskPet.Presentation
                 else if (!gestureMoved && now - pressAt < HoldToDragSeconds) pressed.Actor.React("click");
                 CancelPress(); dirty = true;
             }
-            if (right && !previousRight && hit != null) OpenSettings(point);
+            if ((right && !previousRight) || (queuedRight && !previousRight))
+            {
+                var rightHit = hit ?? (queuedRight ? HitPet(PointToGui(queuedRightPoint)) : null);
+                if (rightHit != null) OpenSettings(queuedRight ? queuedRightPoint : point);
+            }
             previousLeft = left; previousRight = right;
             SetThrough(pressed == null && hit == null);
         }
@@ -664,6 +694,7 @@ namespace SilentDeskPet.Presentation
         private void DisplayChanged()
         {
             host.MoveResizeToVirtualDesktop();
+            Debug.Log("[Display] " + host.GetDisplayDiagnostics() + " screen=" + Screen.width + "x" + Screen.height);
             foreach (var pet in pets.Values) { pet.Actor.ResetClothMotion(); RefreshPlacement(pet); }
             if (settings.IsOpen) PlaceSettings(Cursor());
             dirty = true;
@@ -855,7 +886,7 @@ namespace SilentDeskPet.Presentation
                 {
                     if(pet.Actor.IsRetiring)continue;
                     var foot=pet.Navigator.Position;
-                    var owner=DesktopPlacement.Owner(foot,pet.Width,pet.Height,Displays,pet.HomeDisplay);
+                    var owner=OwnerOf(pet);
                     if(owner!=null)foot=DesktopPlacement.Park(foot,pet.Width,pet.Height,owner.WorkArea);
                     document.Pets.Add(new SavedPet { Id=pet.Actor.Id, IsMain=pet.Actor.IsMain, X=foot.X, Y=foot.Y });
                 }

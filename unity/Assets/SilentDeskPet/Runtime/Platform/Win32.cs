@@ -16,6 +16,7 @@ namespace SilentDeskPet.Platform
             WmWtsSessionChange = 0x2b1, WmPowerBroadcast = 0x218,
             WmClose = 0x10, WmMouseActivate = 0x21, WmNcDestroy = 0x82, TrayMessage = 0x8031;
         internal const uint RawInputSink = 0x100, RawInputRemove = 1;
+        internal const uint WmLButtonDown = 0x201, WmRButtonDown = 0x204;
         internal static readonly IntPtr Topmost = new IntPtr(-1), NotTopmost = new IntPtr(-2);
 
         [StructLayout(LayoutKind.Sequential)]
@@ -61,6 +62,7 @@ namespace SilentDeskPet.Platform
 
         [DllImport("user32", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool SetProcessDpiAwarenessContext(IntPtr context);
+        [DllImport("shcore")] internal static extern int GetProcessDpiAwareness(IntPtr process, out int value);
         [DllImport("user32", SetLastError = true)] internal static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
         [DllImport("user32", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool IsWindow(IntPtr hwnd);

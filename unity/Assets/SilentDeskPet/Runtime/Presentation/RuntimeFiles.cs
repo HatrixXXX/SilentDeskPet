@@ -63,7 +63,7 @@ namespace SilentDeskPet.Presentation
                     launcher = StartupExecutable,
                     portableRoot = PortableRoot,
                     pipe = SilentDeskPet.Platform.BridgeServer.DefaultPipeName,
-                    version = "1.0.7"
+                    version = "1.0.8"
                 };
                 File.WriteAllText(Path.Combine(directory, "install.json"), JsonUtility.ToJson(pointer), new UTF8Encoding(false));
             }

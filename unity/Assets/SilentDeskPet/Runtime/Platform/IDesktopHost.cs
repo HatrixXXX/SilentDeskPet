@@ -27,6 +27,8 @@ namespace SilentDeskPet.Platform
         event Action<DesktopCommand> TrayCommand;
         void Initialize(IntPtr hwnd);
         void Tick();
+        bool ConsumePointerPress(int button, out DesktopPoint point);
+        string GetDisplayDiagnostics();
         void RefreshSurfaces();
         bool TryTrackSurface(string id, out DesktopSurface surface);
         void MoveResizeToVirtualDesktop();
@@ -83,6 +85,9 @@ namespace SilentDeskPet.Platform
 #pragma warning restore CS0067
         public void Initialize(IntPtr hwnd) { }
         public void Tick() { }
+        public bool ConsumePointerPress(int button, out DesktopPoint point)
+        { point = default(DesktopPoint); return false; }
+        public string GetDisplayDiagnostics() => "";
         public void RefreshSurfaces() { }
         public bool TryTrackSurface(string id, out DesktopSurface surface)
         {

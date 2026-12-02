@@ -73,6 +73,7 @@ namespace SilentDeskPet.Independent
         [STAThread]
         private static int Main(string[] args)
         {
+            if (TryRelaunchWithoutCompatLayer(args)) return 0;
             EnablePerMonitorV2Awareness();
             Application.EnableVisualStyles();
             string root = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
@@ -102,6 +103,8 @@ namespace SilentDeskPet.Independent
                             UseShellExecute = false,
                             WindowStyle = ProcessWindowStyle.Hidden
                         };
+                        start.EnvironmentVariables.Remove("__COMPAT_LAYER");
+                        start.EnvironmentVariables.Remove("SILENTDESKPET_CLEAN_DPI");
                         start.Arguments = "-popupwindow -screen-fullscreen 0 -screen-width 32 -screen-height 32 --datadir " +
                             PortableLayout.Quote(data) + " -logFile " + PortableLayout.Quote(log) +
                             (openSettings ? " --open-settings" : "") +
@@ -136,6 +139,28 @@ namespace SilentDeskPet.Independent
             { MessageBox.Show(Localization.Format("error.start", error.Message), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
         }
 
+        private static bool TryRelaunchWithoutCompatLayer(string[] args)
+        {
+            try
+            {
+                string compatLayer = Environment.GetEnvironmentVariable("__COMPAT_LAYER");
+                string cleanDpi = Environment.GetEnvironmentVariable("SILENTDESKPET_CLEAN_DPI");
+                if (string.IsNullOrWhiteSpace(compatLayer) || cleanDpi == "1") return false;
+                string executable = Process.GetCurrentProcess().MainModule?.FileName;
+                if (string.IsNullOrEmpty(executable)) executable = Application.ExecutablePath;
+                var relaunch = new ProcessStartInfo(executable)
+                {
+                    Arguments = string.Join(" ", Array.ConvertAll(args, PortableLayout.Quote)),
+                    UseShellExecute = false,
+                    WorkingDirectory = Environment.CurrentDirectory
+                };
+                relaunch.EnvironmentVariables.Remove("__COMPAT_LAYER");
+                relaunch.EnvironmentVariables["SILENTDESKPET_CLEAN_DPI"] = "1";
+                using (var process = Process.Start(relaunch)) return process != null;
+            }
+            catch (Exception) { return false; }
+        }
+
         private static void WriteInstallPointer(string root)
         {
             try
@@ -147,7 +172,7 @@ namespace SilentDeskPet.Independent
                     { "launcher", Path.Combine(root, "启动桌宠.exe") },
                     { "portableRoot", root },
                     { "pipe", "SilentDeskPet.Bridge.v1" },
-                    { "version", "1.0.7" }
+                    { "version", "1.0.8" }
                 };
                 File.WriteAllText(Path.Combine(directory, "install.json"), new JavaScriptSerializer().Serialize(pointer), new UTF8Encoding(false));
             }

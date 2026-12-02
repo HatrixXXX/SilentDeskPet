@@ -85,6 +85,7 @@ $requiredFiles = @(
     'unity/Packages/com.vrmc.gltf/LICENSE.md'
     'unity/Packages/com.kirurobo.uniwinc/LICENSE.md'
     'scripts/independent/Launcher.cs'
+    'scripts/independent/Launcher.manifest'
     'scripts/independent/AppIcon.ico'
     'scripts/Package-IndependentPet.ps1'
     'scripts/run-unity.ps1'
@@ -121,7 +122,7 @@ function Compile-Launcher([string]$target){
     $framework=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
     $refs='mscorlib','System','System.Core','System.Windows.Forms','System.Web.Extensions','System.Drawing' | ForEach-Object {'/reference:'+(Join-Path $framework ($_+'.dll'))}
     $source=@((Join-Path $project 'scripts/independent/Launcher.cs'),(Join-Path $project 'unity/Assets/SilentDeskPet/Runtime/Presentation/Localization.cs'),(Join-Path $project 'unity/Assets/SilentDeskPet/Runtime/Presentation/LocalizationText.cs'))
-    $compilerArguments=@('/nologo','/noconfig','/nostdlib+','/target:winexe','/platform:anycpu','/optimize+','/deterministic+','/langversion:9.0',('/win32icon:' + (Join-Path $project 'scripts/independent/AppIcon.ico')),('/resource:'+$layout+',player-files.txt'),('/out:'+$target))+@($refs)+$source
+    $compilerArguments=@('/nologo','/noconfig','/nostdlib+','/target:winexe','/platform:anycpu','/optimize+','/deterministic+','/langversion:9.0',('/win32icon:' + (Join-Path $project 'scripts/independent/AppIcon.ico')),('/win32manifest:' + (Join-Path $project 'scripts/independent/Launcher.manifest')),('/resource:'+$layout+',player-files.txt'),('/out:'+$target))+@($refs)+$source
     $version=(Get-Content -LiteralPath (Join-Path $project 'global.json') -Raw|ConvertFrom-Json).sdk.version
     $dotnet=if($DotnetPath){[IO.Path]::GetFullPath($DotnetPath)}else{Join-Path $project '.tools/dotnet/dotnet.exe'}
     if(!$DotnetPath -and !(Test-Path -LiteralPath $dotnet)){

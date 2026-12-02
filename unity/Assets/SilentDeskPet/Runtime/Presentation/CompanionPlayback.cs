@@ -65,10 +65,12 @@ namespace SilentDeskPet.Presentation
         Supports contactsByClip;
         public bool Walking => !preview && (CurrentMotion=="WalkLeft" || CurrentMotion=="WalkRight");
         public bool HasWalkingInterrupt => !Enabled(action) || rhythmActive;
-        public void FaceWalkingDirection(bool left)
+        public bool FaceWalkingDirection(bool left)
         {
             var next=ActionCatalog.Find(left?"action.026":"action.027");
-            if(next!=action && Enabled(next))Play(next,left?"WalkLeft":"WalkRight");
+            if(!Enabled(next))return false;
+            if(next!=action)Play(next,left?"WalkLeft":"WalkRight");
+            return true;
         }
         public bool CanInterruptWalking { set { canInterruptWalk=value; } }
         public bool RhythmActive { set { rhythmActive=value; } }
