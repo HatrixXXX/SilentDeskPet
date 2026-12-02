@@ -89,11 +89,13 @@ namespace SilentDeskPet.Independent
                     try
                     {
                         string program = PortableLayout.Player(root);
+                        WriteInstallPointer(root);
                         string data = Path.Combine(root, "UserData");
                         string temp = Path.Combine(data, "Temp");
                         string log = Path.Combine(data, "Logs", "Player.log");
                         Directory.CreateDirectory(temp); Directory.CreateDirectory(Path.GetDirectoryName(log));
                         bool openSettings = Array.IndexOf(args, "--open-settings") >= 0;
+                        bool launchedBySts2 = Array.IndexOf(args, "--launched-by-sts2") >= 0;
                         var start = new ProcessStartInfo(program)
                         {
                             WorkingDirectory = Path.GetDirectoryName(program),
@@ -102,7 +104,8 @@ namespace SilentDeskPet.Independent
                         };
                         start.Arguments = "-popupwindow -screen-fullscreen 0 -screen-width 32 -screen-height 32 --datadir " +
                             PortableLayout.Quote(data) + " -logFile " + PortableLayout.Quote(log) +
-                            (openSettings ? " --open-settings" : "");
+                            (openSettings ? " --open-settings" : "") +
+                            (launchedBySts2 ? " --launched-by-sts2" : "");
                         start.EnvironmentVariables["TEMP"] = temp; start.EnvironmentVariables["TMP"] = temp;
                         IntPtr holder = CreateHiddenStartupHolder();
                         try
@@ -131,6 +134,26 @@ namespace SilentDeskPet.Independent
             { MessageBox.Show(Localization.Get("launcher.readOnly"), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
             catch (Exception error)
             { MessageBox.Show(Localization.Format("error.start", error.Message), Localization.Get("app.name"), MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
+        }
+
+        private static void WriteInstallPointer(string root)
+        {
+            try
+            {
+                string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SilentDeskPet");
+                Directory.CreateDirectory(directory);
+                var pointer = new Dictionary<string, string>
+                {
+                    { "launcher", Path.Combine(root, "启动桌宠.exe") },
+                    { "portableRoot", root },
+                    { "pipe", "SilentDeskPet.Bridge.v1" },
+                    { "version", "1.0.6" }
+                };
+                File.WriteAllText(Path.Combine(directory, "install.json"), new JavaScriptSerializer().Serialize(pointer), new UTF8Encoding(false));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (ArgumentException) { }
         }
 
         private static void EnablePerMonitorV2Awareness()

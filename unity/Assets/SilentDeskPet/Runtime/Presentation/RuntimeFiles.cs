@@ -47,6 +47,30 @@ namespace SilentDeskPet.Presentation
                 return File.Exists(launcher) ? launcher : System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
             }
         }
+        [Serializable]
+        private sealed class InstallPointer
+        {
+            public string launcher, portableRoot, pipe, version;
+        }
+        public static void RegisterInstallation()
+        {
+            try
+            {
+                string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SilentDeskPet");
+                Directory.CreateDirectory(directory);
+                var pointer = new InstallPointer
+                {
+                    launcher = StartupExecutable,
+                    portableRoot = PortableRoot,
+                    pipe = SilentDeskPet.Platform.BridgeServer.DefaultPipeName,
+                    version = "1.0.6"
+                };
+                File.WriteAllText(Path.Combine(directory, "install.json"), JsonUtility.ToJson(pointer), new UTF8Encoding(false));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (ArgumentException) { }
+        }
         public static void StartLogging()
         {
             string temporary = Path.Combine(DataDirectory, "Temp"); Directory.CreateDirectory(temporary);

@@ -150,7 +150,7 @@ namespace SilentDeskPet.Presentation
         }
         void UpdateCompanionPriority()
         {
-            if(held || attached || CurrentMotion=="Intro" || Walking && !canInterruptWalk)return;
+            if(held || attached || CurrentMotion=="Intro" || CurrentMotion=="Reaction" || Walking && !canInterruptWalk)return;
             if(introLandingUntil>0)
             {
                 if(localTime<introLandingUntil)return;
@@ -168,6 +168,65 @@ namespace SilentDeskPet.Presentation
                 if(!rhythmActive)SelectCompanionAction();
                 return;
             }
+        }
+        public bool TriggerExternalReaction(string kind,string detail=null)
+        {
+            if(!CatalogPlayback || held || preview || IsRetiring || string.IsNullOrWhiteSpace(kind))return false;
+            kind=kind.Trim().ToLowerInvariant();
+            detail=(detail??"").Trim().ToLowerInvariant();
+            if(attached)
+            {
+                if(kind!="run_start" && kind!="combat_victory" && kind!="boss_victory" && kind!="run_victory")return false;
+                var next=ActionCatalog.Find(action?.Id=="action.029" ? "action.030" : "action.029");
+                if(Enabled(next))Play(next,SupportedMotion(next));
+                return true;
+            }
+            ActionDefinition pick;
+            float duration;
+            switch(kind)
+            {
+                case "run_start":
+                    pick=detail=="silent" ? ActionCatalog.Find("action.001") : null;
+                    if(Enabled(pick))duration=pick.Duration;
+                    else {pick=PickEligible(a=>a.Trigger=="idle");duration=6f;}
+                    break;
+                case "combat_start":
+                    if(detail=="boss" || detail=="elite")
+                    {
+                        pick=ActionCatalog.Find("action.039");
+                        if(!Enabled(pick))pick=PickEligible(a=>a.Trigger=="idle");
+                        duration=5.5f;
+                    }
+                    else
+                    {
+                        if(CurrentMotion=="Reaction" || CurrentMotion=="Intro" || CurrentMotion=="Dance")return false;
+                        pick=PickEligible(a=>a.Trigger=="idle");duration=4.5f;
+                    }
+                    break;
+                case "combat_victory":
+                    pick=PickEligible(a=>a.Trigger=="dance")??PickEligible(a=>a.Trigger=="idle");
+                    duration=detail=="boss" ? 8.5f : 4.5f;
+                    break;
+                case "boss_victory":case "run_victory":
+                    pick=PickEligible(a=>a.Trigger=="dance");
+                    if(pick==null)
+                    {
+                        pick=ActionCatalog.Find("action.001");
+                        if(!Enabled(pick))pick=PickEligible(a=>a.Trigger=="idle");
+                    }
+                    duration=9.5f;
+                    break;
+                case "player_damaged":
+                    pick=PickEligible(a=>a.Trigger=="edge" && (a.Id=="action.037" || a.Id=="action.038"))??PickEligible(a=>a.Trigger=="idle");
+                    duration=3.2f;
+                    break;
+                default:return false;
+            }
+            if(pick==null)return false;
+            NeedsWalkDestination=false;
+            Play(pick,"Reaction");
+            until=Mathf.Min(pick.Duration,duration);
+            return true;
         }
         static string SupportedMotion(ActionDefinition entry) =>
             entry.SourceId==36?"Sleep":entry.Trigger=="lie"?"Lie":"Sit";

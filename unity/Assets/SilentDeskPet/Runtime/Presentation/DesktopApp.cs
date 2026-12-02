@@ -54,6 +54,9 @@ namespace SilentDeskPet.Presentation
         private UserDocument document;
         private CloneScheduler clones;
         private SystemAudioService audio;
+        private BridgeServer bridge;
+        private bool launchedBySts2;
+        private double lastDamageReactionAt = -10, lastCombatReactionAt = -10;
         private string lastAudioStatus;
         private SettingsPanel settings;
         private GameObject character;
@@ -111,6 +114,7 @@ namespace SilentDeskPet.Presentation
         private IEnumerator Start()
         {
             Application.runInBackground = true;
+            launchedBySts2 = Array.IndexOf(Environment.GetCommandLineArgs(), "--launched-by-sts2") >= 0;
             try
             {
 #if !UNITY_EDITOR
@@ -125,6 +129,10 @@ namespace SilentDeskPet.Presentation
                 startupWindowCloaked = true;
 #endif
                 RuntimeFiles.StartLogging();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                RuntimeFiles.RegisterInstallation();
+                bridge = new BridgeServer(); bridge.Start();
+#endif
                 store = new AtomicDocumentStore(RuntimeFiles.DataDirectory, new UnityTextSerializer());
                 document = store.Load();
                 SettingsValidation.Normalize(Config);
@@ -233,6 +241,7 @@ namespace SilentDeskPet.Presentation
             double now = Now;
             host.Tick();
             bool suspended = host.IsSuspended;
+            if (ProcessBridgeEvents(now, suspended)) return;
             if (audio != null)
             {
                 audio.Enabled = !suspended;
@@ -889,8 +898,36 @@ namespace SilentDeskPet.Presentation
             // Unhook managed callbacks before native window teardown and Mono shutdown.
             host?.Dispose();
         }
+        private bool ProcessBridgeEvents(double now, bool suspended)
+        {
+            if (bridge == null) return false;
+            for (int i = 0; i < 8 && bridge.TryDequeue(out var ev); i++)
+            {
+                if (ev.Event == "ping") continue;
+                if (ev.Event == "shutdown")
+                {
+                    if (launchedBySts2 || ev.Detail == "force")
+                    {
+                        Debug.Log("[Bridge] Shutdown requested");
+                        Application.Quit(); return true;
+                    }
+                    continue;
+                }
+                if (suspended || Config.DoNotDisturb || settings.IsOpen || !pets.TryGetValue(0, out var mainPet)) continue;
+                if (ev.Event == "player_damaged" && now - lastDamageReactionAt < 3.5) continue;
+                if (ev.Event == "combat_start" && now - lastCombatReactionAt < 2.5) continue;
+                if (!mainPet.Actor.TriggerExternalReaction(ev.Event, ev.Detail)) continue;
+                if (ev.Event == "player_damaged") lastDamageReactionAt = now;
+                if (ev.Event == "combat_start") lastCombatReactionAt = now;
+                mainPet.Navigator.Stop(); mainPet.WasWalking = false;
+                Debug.Log("[Bridge] Reaction: " + ev.Event + (string.IsNullOrEmpty(ev.Detail) ? "" : ":" + ev.Detail));
+            }
+            return false;
+        }
+
         private void OnDestroy()
         {
+            bridge?.Dispose();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if (startupWindowCloaked && hwnd != IntPtr.Zero)
             {
